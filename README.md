@@ -4,11 +4,13 @@ Starting pitches and a metronome for an a cappella choir, built to run on stage 
 
 **Live app:** https://dffmonolith.github.io/setlist/
 
+<img src="docs/setlist-concert.jpg" alt="Setlist in concert: starting pitches and the metronome" width="300"> <img src="docs/setlist-rehearsal.jpg" alt="Rehearsal Mode: the key, a four-octave keyboard, the ending chord and the tuner" width="300">
+
 - Gives the group its starting pitches for each song from an embedded piano sample library, so once it's loaded it works with no internet connection.
 - Steps through the concert's running order with one tap.
 - Keeps several named setlists, one per concert. Pick one at the top of the screen; the newest concert built into the file becomes the current one when it first arrives.
 - Each setlist (titles, keys, starting pitches, tempo, ending chord) is plain delimited text. You can edit it in place or paste in a whole new one.
-- Rehearsal Mode names the song's key in large type ("D minor") and shows a three-octave piano keyboard: the key's notes are named and marked with their scale degree (I, ii, iii … or i, ii°, III … in minor), the tonic is outlined, dots mark the starting pitches, and every key plays, accidentals included.
+- Rehearsal Mode names the song's key in large type ("D minor") and shows a four-octave piano keyboard (C2 to B5, the same for every song): the key's notes are named and marked with their scale degree (I, ii, iii … or i, ii°, III … in minor), the tonic is outlined, dots mark the starting pitches, and every key plays, accidentals included.
 - Metronome (visual or audible) with large tap targets for adjusting tempo mid-performance.
 - Optional ending chord per song: the **▶ End** button plays it as a block chord, so you can check where the choir finished (the end is often in another key).
 - **Tuner**: sing or hold a note and see its name and how many cents sharp or flat it is. The microphone is on only while the tuner is open. It reads one pitch, so with the whole choir singing it follows the loudest voice.
