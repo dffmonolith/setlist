@@ -25,18 +25,34 @@ If the link says it looks cut off or damaged, ask your director to send it again
 1.  Pick the concert under **Setlist** and the song under **Select Song** (or use ← →).
 2.  Turn on **Rehearsal Mode**. Joining turns it on for you, but check that the switch is on. A song with a score shows **♫ From the score**.
 3.  Tap one of the **points**: the cards along the top, one for each place the choir is likely to start (a rehearsal letter, after a breath, where a part comes in). Each card shows the bar number, why it's there, and the chord.
-4.  Tap your part under **Bring out**: **S**, **A**, **T** or **B**.
-5.  Tap **▶ Starting chord** to hear everyone's note there, with yours louder. Or tap **▶ Play from here** to hear a couple of bars from that spot, with your part brought out.
+4.  Tap your part under **Bring out**: **S**, **A**, **T** or **B**. Then tap **☆ My part** once, and Setlist brings your part out in every song from then on.
+5.  Tap **▶ Starting chord** to hear everyone's note there, with yours louder, and then your own note by itself. Or tap **▶ Play from here** to hear a couple of bars from that spot, with your part brought out.
 
 <img src="setlist-score.jpg" alt="From the score: the points cards, the bar on the staff with the beat lit, Bring out, Starting chord and Play from here" width="360">
 
 From the score. Tap a card to jump there, tap your part, then Starting chord.
+
+## Practise your part
+
+With your part brought out, the row under **Bring out** chooses how it plays in **Play from here**:
+
+- **loud**: your part over the others. Good for hearing how it fits.
+- **only**: your part alone. Good for learning the notes.
+- **off**: the other parts without yours. Sing your part against them; this is the real test.
+
+Under **Practice**:
+
+- **Loop** plays the passage again and again, with a bar's rest between, until you tap Pause or Stop.
+- **Count-in** clicks one bar first, so you can come in on time.
+
+A good way to learn a hard spot: **only** with Loop at a slow **Playback speed**, then **loud**, then **off** with Count-in at full speed.
 
 ## A few more things
 
 - **Any bar, any beat.** Type a bar number, or use − and +. Tap a beat on the staff to start there, or tap a note to hear just that part.
 - **How far** sets how much Play from here plays: to the end of the phrase, a number of bars, or to the end of the song. **Playback speed** slows it down for learning.
 - **Just for Me** plays everything much quieter, so you can check a pitch with the phone at your ear during a rehearsal.
+- **A song with no score** can still have points, if your director has made some: a **♫ Points** box with a card for each place. Tap a card, then **Starting chord**, to hear its pitches.
 - **Point kinds** lets you choose which kinds of places get a card on your own device. Your director's choice is the starting point; **Use the director's** goes back to it.
 - If the **Sound** button turns red (“Fix sound”), tap it once. On an iPhone, the pitches play even with the Silent switch on.
 - When a new version is ready, an **update ready** button appears. Tap it when it's convenient, not in the middle of a song.

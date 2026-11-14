@@ -472,6 +472,22 @@
     .pt-edit-msg button, .pt-hidden button { min-height: 36px; padding: 2px 10px; margin: 2px 6px 2px 0; font-size: 0.8rem; }
     .pt-hidden { font-size: 0.8rem; color: var(--muted); }
     .pt-hidden:empty { display: none; }
+    /* v2.50: points for a song with no score (the director's own, with typed or tapped pitches) */
+    .hand-spot .pt-wrap { margin-bottom: 8px; }
+    .hand-spot .pt-tools[hidden] { display: none; }
+    .hand-spot .pt-card .pt-why { min-height: 1.25em; -webkit-line-clamp: 1; }
+    .hand-spot .pt-card.is-pt { border-color: #a16207; }
+    .hand-spot .pt-card.is-pt.is-on { border-color: var(--accent); }
+    .hand-spot .pt-card.is-editing { border-color: #fbbf24; background: #3b2f0b; }
+    .hand-fields { display: flex; gap: 8px; margin: 0 0 8px; }
+    .hand-fields .pt-add-label { flex: 1 1 auto; }
+    .hand-fields .hand-bar { flex: 0 0 92px; width: 92px; }
+    .hand-hint { margin: 6px 2px 0; }
+    .hand-hint.error { color: #fca5a5; }
+    .hand-clear { flex: 0 0 auto; min-height: 44px; margin: 0; padding: 6px 12px; }
+    .hand-clear[hidden] { display: none; }
+    @media (max-width: 480px) { .hand-spot .pt-add-row { flex-wrap: wrap; } .hand-spot #handPitches { flex: 1 1 100%; } .hand-spot .pt-add-row .pt-add-btn { flex: 1 1 auto; } }
+    @media (max-width: 400px) { .hand-fields .hand-bar { flex-basis: 76px; width: 76px; } .pt-add-row .pt-add-btn, .hand-clear { padding: 6px 8px; } }
     .btn-passage.is-pause { background: #f59e0b; color: #0f172a; }
     .btn-passage.is-resume { background: #22c55e; color: #0f172a; }
     .spot-chord { font-size: 1.35rem; font-weight: 700; min-height: 1.6rem; line-height: 1.6rem; color: #0f172a; }
@@ -680,6 +696,8 @@
     }
     .metronome-section { margin-top: 2px; }
     .metronome-bpm-value { color: var(--purple); }
+    /* v2.52: "eighth notes" under the BPM when the song names its beat */
+    .metronome-bpm-value .bpm-beat { display: block; font-size: 0.55em; font-weight: 500; opacity: 0.8; line-height: 1.1; }
     .btn-stepper-purple:hover { background: #475569; }
     .metronome-row2 {
       display: flex;
@@ -985,6 +1003,9 @@
     #spotControls > .pt-wrap { margin-bottom: 8px; }
     .score-spot-head .staff-view-pick { margin: 0 0 0 auto; display: block; text-transform: none; letter-spacing: normal; }
     .staff-view-pick select { margin: 0; height: 36px; padding: 2px 8px; font-size: 0.9rem; width: auto; }
+    /* v2.48: Lead-in sits right after the staff menu */
+    .score-spot-head .lead-in-pick { margin: 0 0 0 6px; }
+    @media (max-width: 600px) { .score-spot-head .lead-in-pick { margin-left: auto; } }   /* on its own line: at the right, under the staff menu */
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .spot-fine { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; margin: 2px 0 4px; }
     .spot-fine .spot-row, .spot-fine .spot-beat-row { margin: 0; gap: 5px; }
@@ -1081,6 +1102,27 @@
     .emph-btn.is-on { background: var(--pc); color: #0f172a; border-color: var(--pc); }
     .emph-btn[data-part="-1"] { --pc: #cbd5e1; }
     .passage-info { text-align: center; margin-top: 8px; min-height: 1.2em; }
+    /* v2.49: how the brought-out part plays (loud / only / off) and "My part";
+       Loop and Count-in */
+    .passage-mix { display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; }
+    .passage-mix[hidden] { display: none; }
+    .mix-tabs, .opts-tabs { flex: 1 1 auto; min-width: 0; display: flex; gap: 3px; padding: 3px; background: #1e293b; border: 1px solid #334155; border-radius: 8px; }
+    .my-part-btn { flex: 0 0 auto; margin: 0; padding: 8px 10px; min-height: 44px; background: transparent; color: var(--muted);
+      border: 1px dashed #475569; border-radius: 8px; font-size: 0.95rem; font-weight: 700; white-space: nowrap; }
+    .my-part-btn.is-on { color: #fde68a; border: 1px solid #fde68a; background: #422006; }
+    .emph-star { font-size: 0.62em; vertical-align: 0.5em; margin-left: 1px; }
+    .passage-opts { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .passage-opts .pair-label { margin: 0; flex: 0 0 auto; }
+    .opts-tabs { background: transparent; border: none; padding: 0; gap: 8px; justify-content: flex-end; }
+    .opt-btn { flex: 0 1 9.5em; min-width: 0; margin: 0; padding: 8px 6px; min-height: 44px; background: #1e293b; color: var(--muted);
+      border: 1px solid #475569; border-radius: 8px; font-size: 0.98rem; font-weight: 700; white-space: nowrap; }
+    .opt-btn.is-on { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    @media (max-width: 400px) {
+      .passage-mix { gap: 5px; }
+      .passage-mix .how-btn { font-size: 0.82rem; }
+      .my-part-btn { padding: 8px 6px; font-size: 0.85rem; }
+      .opt-btn { font-size: 0.9rem; }
+    }
     /* v2.29: Bars to the end of the phrase */
     .passage-suggest {
       display: block; width: 100%; margin: 8px 0 0; padding: 10px 8px; min-height: 44px;
@@ -1165,7 +1207,7 @@
 <body>
 
 <div class="container">
-  <h2>Setlist Pitch Pipe<span class="version-tag">v2.47</span><span id="offlineTag" class="offline-tag" hidden title="Cached on this device; works with no connection">&#10003; offline ready</span><span id="awakeTag" class="awake-tag" hidden title="The screen won't dim or lock while Setlist is open">&#9728; awake</span><button type="button" id="updateLink" class="update-link" hidden title="A newer version is downloaded. Tap to switch to it.">update ready &#8635;</button></h2>
+  <h2>Setlist Pitch Pipe<span class="version-tag">v2.54</span><span id="offlineTag" class="offline-tag" hidden title="Cached on this device; works with no connection">&#10003; offline ready</span><span id="awakeTag" class="awake-tag" hidden title="The screen won't dim or lock while Setlist is open">&#9728; awake</span><button type="button" id="updateLink" class="update-link" hidden title="A newer version is downloaded. Tap to switch to it.">update ready &#8635;</button></h2>
 
 
   <div id="performView">
@@ -1205,7 +1247,7 @@
   <div id="pitchButtons" class="pitch-buttons"></div>
   
   <div class="play-row">
-    <button type="button" class="btn-main btn-play btn-play-chord" data-sound onclick="rollChord()"><span class="btn-label">&#9654; Play Chord</span><span class="btn-sub">rolled, bottom up</span></button>
+    <button type="button" class="btn-main btn-play btn-play-chord" data-sound onclick="rollChord()"><span class="btn-label">&#9654; Play Chord</span><span class="btn-sub">rolled, in order</span></button>
     <button type="button" id="endBtn" class="btn-end btn-play" data-sound onclick="playEndChord()" hidden><span class="btn-label">&#9654; End</span><span class="btn-sub">final chord</span></button>
     <button type="button" class="btn-stop btn-play" onclick="stopEverything()">&#9632; Stop</button>
   </div>
@@ -1299,7 +1341,7 @@
   <div id="rehearsalSection" class="rehearsal-section lock-hide" style="display:none;">
     <!-- v2.18: pitches at any measure, from the song's score -->
     <div id="scoreSpot" class="score-spot" hidden>
-      <div class="score-spot-head"><span class="scores-title">&#9835; From the score</span><span id="spotStatus" class="field-hint" aria-live="polite"></span><label class="staff-view-pick" title="What the staff shows"><span class="sr-only">Staff shows</span><select id="staffViewSel" aria-label="What the staff shows" onchange="setStaffView(this.value)"><option value="1">1 bar</option><option value="2">2 bars</option><option value="chord">Chord</option></select></label></div>
+      <div class="score-spot-head"><span class="scores-title">&#9835; From the score</span><span id="spotStatus" class="field-hint" aria-live="polite"></span><label class="staff-view-pick" title="What the staff shows"><span class="sr-only">Staff shows</span><select id="staffViewSel" aria-label="What the staff shows" onchange="setStaffView(this.value)"><option value="1">1 bar</option><option value="2">2 bars</option><option value="chord">Chord</option></select></label><label class="staff-view-pick lead-in-pick" title="Where Play from here starts: at the point, or a little before it"><span class="sr-only">Lead-in</span><select id="leadInSel" aria-label="Lead-in before the point" onchange="setLeadIn(this.value)"><option value="0">No lead-in</option><option value="1">Lead-in 1 beat</option><option value="2">Lead-in 2 beats</option><option value="bar">Lead-in 1 bar</option></select></label></div>
       <div id="spotControls" hidden>
         <!-- v2.37 (DFF: simpler for the non-techies): the points first, as the
              main way to pick a spot; the ◀ chooser ▶ row is gone -->
@@ -1352,6 +1394,17 @@
         <div class="spot-passage">
           <!-- v2.37: Bring out, big and right above Play (it applies to both buttons) -->
           <div class="passage-emph"><label class="pair-label">Bring out</label><div id="emphTabs" class="emph-tabs" role="group" aria-label="Part to bring out"></div></div>
+          <!-- v2.49 (for singers): with a part brought out, how it plays in Play from here:
+               loud over the others, alone, or left out (to sing against the rest);
+               and "My part", which this device then brings out in every song -->
+          <div id="passageMix" class="passage-mix" hidden>
+            <div class="mix-tabs" role="group" aria-label="How the brought-out part plays">
+              <button type="button" id="mixLoud" class="how-btn" onclick="setPartMix('loud')" title="This part loud, the others soft">loud</button>
+              <button type="button" id="mixOnly" class="how-btn" onclick="setPartMix('only')" title="This part alone">only</button>
+              <button type="button" id="mixOff" class="how-btn" onclick="setPartMix('off')" title="The other parts, without this one: sing it yourself">off</button>
+            </div>
+            <button type="button" id="myPartBtn" class="my-part-btn" aria-pressed="false" onclick="toggleMyPart()" title="Bring this part out in every song on this device">&#9734; My part</button>
+          </div>
           <!-- v2.37: two buttons: the starting chord (the pitch pipe), and the music from here
                (v2.38, DFF: "Starting chord", to say it's just a chord) -->
           <div class="passage-row">
@@ -1371,6 +1424,14 @@
               <button type="button" id="passageToEnd" class="how-btn" onclick="setHowFar('end')" title="To the end of the song; tap Pause when you've heard enough">To end</button>
             </div>
           </div>
+          <!-- v2.49: Loop plays it again until stopped; Count-in clicks a bar first -->
+          <div class="passage-opts">
+            <label class="pair-label">Practice</label>
+            <div class="opts-tabs" role="group" aria-label="Practice options">
+              <button type="button" id="loopBtn" class="opt-btn" aria-pressed="false" onclick="toggleLoop()" title="Play it again and again until you stop it">&#10226; Loop</button>
+              <button type="button" id="countInBtn" class="opt-btn" aria-pressed="false" onclick="toggleCountIn()" title="A bar of clicks before it starts">Count-in</button>
+            </div>
+          </div>
           <!-- v2.44 (DFF): − / + buttons in 5% steps instead of the 2.41 slider (it sat
                where iOS's own bottom gestures grab); the % button goes back to 100 -->
           <div class="passage-speed">
@@ -1383,6 +1444,34 @@
           </div>
           <div id="passageInfo" class="field-hint passage-info" aria-live="polite"></div>
         </div>
+      </div>
+    </div>
+    <!-- v2.50 (DFF: "add points for the songs with no score"): the director's own
+         points: a label, an optional bar number, and pitches typed or tapped on
+         the keyboard below. Start and End cards are the song's own pitches. -->
+    <div id="handSpot" class="score-spot hand-spot" hidden>
+      <div class="score-spot-head"><span class="scores-title">&#9835; Points</span><span id="handCount" class="field-hint"></span></div>
+      <div class="pt-wrap">
+        <div id="handTools" class="pt-tools">
+          <button type="button" id="handEditBtn" class="pt-tool" aria-pressed="false" onclick="HandPoints.toggleEdit()">&#9998; Edit points</button>
+        </div>
+        <div id="handStrip" class="pt-strip" role="group" aria-label="Points in the song"></div>
+        <div id="handEditBar" class="pt-editbar" hidden>
+          <div class="hand-fields">
+            <input type="text" id="handLabel" class="pt-add-label" maxlength="80" autocomplete="off" placeholder="Label (B, Verse 2&hellip;)" aria-label="Label for the point" oninput="HandPoints.formChanged()">
+            <input type="text" id="handBar" class="pt-add-label hand-bar" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Bar" aria-label="Bar number (optional)" oninput="HandPoints.formChanged()">
+          </div>
+          <div class="pt-add-row">
+            <input type="text" id="handPitches" class="pt-add-label" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Pitches: F3, Ab3, C4, F4" aria-label="Pitches for the point" oninput="HandPoints.formChanged()" onkeydown="if (event.key === 'Enter') HandPoints.save()">
+            <button type="button" id="handAddBtn" class="pt-add-btn" onclick="HandPoints.save()">&#xFF0B; Add point</button>
+            <button type="button" id="handClearBtn" class="btn-cancel hand-clear" onclick="HandPoints.clearForm()">Clear</button>
+          </div>
+          <div id="handHint" class="field-hint hand-hint" aria-live="polite"></div>
+          <div id="handEditMsg" class="field-hint pt-edit-msg" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="passage-row">
+        <button type="button" id="handPlay" class="btn-main btn-passage btn-start" data-sound onclick="HandPoints.play()">&#9654; Starting chord</button>
       </div>
     </div>
     <div id="rehearsalNote" class="rehearsal-note"></div>
@@ -1441,8 +1530,8 @@
         <input type="text" id="formPitches" placeholder="e.g. Bb4, D5" oninput="markFormDirty(); updatePitchPreview()">
         <div id="formPitchPreview" class="field-hint"></div>
 
-        <label for="formTempo">Tempo <span class="field-hint">(BPM, 30&ndash;240 &mdash; optional)</span></label>
-        <input type="text" id="formTempo" inputmode="numeric" placeholder="e.g. 100" oninput="markFormDirty(); updateTempoPreview()">
+        <label for="formTempo">Tempo <span class="field-hint">(BPM, 30&ndash;240 &mdash; optional; add the beat note if you like: 96/8 = eighth notes, 60/2 = half notes, 40/4. = dotted quarters)</span></label>
+        <input type="text" id="formTempo" placeholder="e.g. 100 or 96/8" oninput="markFormDirty(); updateTempoPreview()">
         <div id="formTempoPreview" class="field-hint"></div>
 
         <label for="formEnd">Ending Chord <span class="field-hint">(optional &mdash; plays from the &#9654; End button, e.g. D3, A3, D4, F#4)</span></label>
@@ -1461,7 +1550,7 @@
 
     <div id="csvTab" style="display:none;">
       <label for="csvTextarea">Setlist as Text</label>
-      <div class="field-hint" style="margin: 0 0 8px;">One song per line: <code>Title | Key | Pitch1, Pitch2, ... | BPM | End chord | Notes</code>. BPM is optional (30&ndash;240) and turns on the Metronome for that song. End chord is optional (e.g. <code>D3, A3, D4, F#4</code>) and adds an &#9654; End button. Notes are optional and show under the song (no <code>|</code> in them). You can also paste a shared setlist link here and tap Apply to add it as a new setlist. Copy this to back it up or share it; paste a new list in and tap Apply to replace the songs in this setlist. Lines starting with <code>#</code> are ignored.</div>
+      <div class="field-hint" style="margin: 0 0 8px;">One song per line: <code>Title | Key | Pitch1, Pitch2, ... | BPM | End chord | Notes</code>. BPM is optional (30&ndash;240) and turns on the Metronome for that song; <code>96/8</code> says the beat is an eighth note (<code>/2</code> half, <code>/4</code> quarter; a dot makes it dotted: <code>40/4.</code> is a dotted quarter). End chord is optional (e.g. <code>D3, A3, D4, F#4</code>) and adds an &#9654; End button. Notes are optional and show under the song (no <code>|</code> in them). You can also paste a shared setlist link here and tap Apply to add it as a new setlist. Copy this to back it up or share it; paste a new list in and tap Apply to replace the songs in this setlist. Lines starting with <code>#</code> are ignored.</div>
       <textarea id="csvTextarea" class="csv-textarea" spellcheck="false"></textarea>
       <div class="form-btn-row">
         <button type="button" class="btn-main" style="margin:0;" onclick="applyCsvText()">Apply</button>
@@ -1539,9 +1628,14 @@
     'Ding Dong Merrily On High': 'Ding-Dong-Merrily-On-High.mxl',
     'Good King Wenceslas': 'Good-King-Wenceslas.mxl',
     'Patapan': 'Patapan.mxl',
-    'Silent Night (German)': 'Silent-Night-German.mxl',
-    // v2.46 (DFF): two new songs at the bottom of the list (uncompressed
-    // MusicXML from Finale, hence .mxml)
+    'Silent Night (German)': 'Silent-Night-German.mxl'
+  };
+
+  // v2.46 (DFF): two songs added at the bottom of the Grotto (uncompressed
+  // MusicXML from Finale, hence .mxml). v2.53: they moved to Upcoming as
+  // "October (MAC)" and "The Day Slipped By (MAC)"; these links are kept for
+  // the 2.46 fix, which a device older than 2.46 still runs before the move.
+  const GROTTO_MAC_LINKS = {
     'October': 'MAC-October-by-Farmer.mxml',
     'The Day Slipped By': 'MAC-The-Day-Slipped-By.mxml'
   };
@@ -1562,43 +1656,53 @@
 
   // v2.40: Silent Night (German) has the same music as Silent Night, so the
   // same key, pitches, BPM and End.
-  const GROTTO_SILENT_NIGHT_GERMAN = "Silent Night (German) | C | C3, D4, E4, G4 | 48 | C3, C4, E4, G4";
+  const GROTTO_SILENT_NIGHT_GERMAN = "Silent Night (German) | C | C3, D4, E4, G4 | 96/8 | C3, C4, E4, G4";
 
-  const BUILTIN_SETLISTS = [
-    {
-      id: 'grotto-2026-11-28',
-      name: 'The Grotto 11/28/26',
-      isDefault: true,
-      lines: [
-        // v2.11: DFF's new table (29 Oct) — alphabetical, as he sent it, with
-        // End chords for every song and BPMs for some. Keys unchanged.
-        // v2.15: DFF's BPMs for the six songs that had none.
-        "A Lovely Rose Is All My Song | Fm | F3, Ab3, C4, F4 | 66 | F3, A3, C4, F4",
-        "Angels We Have Heard On High | F | F3, C4, F4, A4 | 110 | F3, A3, C4, F4, F5, A5",
-        "Arise, My Love | Bm | B3, D4, F#4, B4 | 100 | B2, F#3, B3, D#4, B4",
-        "Ding Dong Merrily On High | Bb | Bb2, D4, F4, Bb4 | 110 | Bb2, D4, F4, Bb4",
-        "Good King Wenceslas | A | A3, C#4, E4, A4 | 84 | A2, A3, C#4, A4",   // v2.43: half = 84 (DFF: 61 was "incredibly slow"; it's lively)
-        "Laudate Dominum | C | C4, D4, E4, G4 | 75 | C3, G3, C4, E4, G4",
-        "Love | F | F3, A3, F4 | 72 | F2, C3, A3, F4",
-        "Patapan | Gm | G3, Bb3, D4, G4 | 84 | G2, Bb3, D4, G4",
-        "Silent Night | C | C3, D4, E4, G4 | 48 | C3, C4, E4, G4",
-        GROTTO_SILENT_NIGHT_GERMAN,   // v2.40
-        "The Stars Are With the Voyager | Dm | D3 | 68 | A2, D3, F#3, D4",
-        "Tomorrow Shall Be My Dancing Day | G | D3, D4 | 72 | G2, D3, B3, G4",   // v2.18: End G2 (DFF)
-        "Ubi Caritas | Eb | Eb3, Eb4 | 66 | Eb2, Bb2, Eb3, G3, Bb3, Eb4",
-        "Walking Down the Road to Bethlehem | Dm | D3, D4 | 66 | E3, E4, E5",
-        "White Christmas | C | G3, B3, D4, E4 | 108 | D3, B3, E4, F#4",
-        ...GROTTO_MAC_SONGS   // v2.46: at the bottom (DFF)
-      ],
-      // v2.24: the songs' scores on the server (file names only; the music
-      // itself stays behind the token).
-      scores: GROTTO_SCORE_LINKS
-    },
-    {
-      // The single built-in list from v2.1 and earlier.
-      id: 'earlier-2026',
-      name: 'Earlier setlist',
-      lines: [
+  // v2.51 (DFF, Nov 11): the Grotto's concert order. Songs not named here
+  // (Silent Night (German), October, The Day Slipped By, anything added on
+  // a device) keep their own order after these.
+  const GROTTO_ORDER = [
+    'Patapan',
+    'Good King Wenceslas',
+    'Angels We Have Heard On High',
+    'Love',
+    'The Stars Are With the Voyager',
+    'Laudate Dominum',
+    'Ubi Caritas',
+    'A Lovely Rose Is All My Song',
+    'Arise, My Love',
+    'Tomorrow Shall Be My Dancing Day',
+    'Ding Dong Merrily On High',
+    'White Christmas',
+    'Silent Night',
+    'Walking Down the Road to Bethlehem'
+  ];
+
+  // v2.53 (DFF, Nov 13): a new setlist, "Upcoming": The Coolin' and Winter
+  // Solstice (new scores), then October and The Day Slipped By, moved from
+  // the Grotto with " (MAC)" added to their names. Values from the scores:
+  // The Coolin' (Barber) F major, starts A3 C4 E4 A4, dotted quarter = 40
+  // in 12/8 (the score's own playback, quarter = 60; v2.54: written "40/4."),
+  // ends F2 C4 F4 A4;
+  // Winter Solstice (Naomi LaViolette) D major, starts on a B minor chord
+  // B3 D4 F#4 D5, Lento quarter = 65–75 (70, the score's playback), ends
+  // D3 A3 F#4 A4. The two MAC songs keep their Grotto values.
+  const UPCOMING_ID = 'upcoming-2026';
+  const UPCOMING_MOVES = {
+    'October': 'October (MAC)',
+    'The Day Slipped By': 'The Day Slipped By (MAC)'
+  };
+  const UPCOMING_SCORE_LINKS = {
+    "The Coolin'": 'Barber-The-Coolin-v4.mxl',
+    'Winter Solstice': 'Winter-Solstice.mxl',
+    'October (MAC)': 'MAC-October-by-Farmer.mxml',
+    'The Day Slipped By (MAC)': 'MAC-The-Day-Slipped-By.mxml'
+  };
+
+  // The single built-in list from v2.1 and earlier ("Earlier setlist", a
+  // built-in from 2.2 to 2.52; DFF deleted it in 2.53). Kept only so the 2.1
+  // migration can tell an untouched 2.1 list from an edited one.
+  const EARLIER_LINES = [
     "April is in My Mistress' Face | Gm | Bb4, D5 | 84",
     "Now is the Month of Maying | G | G3, B3, D4, G4 | 112",
     "Ubi Caritas | Eb | Eb4, Eb3",
@@ -1610,7 +1714,54 @@
     "O Happy Eyes | Eb | Eb3, Bb3, Eb4, G4",
     "Love | F | F3, A3, F4",
     "Good Night, Dear Heart | B | B2, F#3, B3, Eb4"
-      ]
+  ];
+
+  const BUILTIN_SETLISTS = [
+    {
+      id: 'grotto-2026-11-28',
+      name: 'The Grotto 11/28/26',
+      isDefault: true,
+      lines: [
+        // v2.11: DFF's new table (29 Oct), with End chords for every song and
+        // BPMs for some. v2.15: DFF's BPMs for the six songs that had none.
+        // v2.51: in DFF's concert order (GROTTO_ORDER); the three songs his
+        // order doesn't name stay at the bottom.
+        // v2.52: DFF's metronome marks with their beat notes (Stars: quarter
+        // = 68, his answer; Silent Night (German) follows Silent Night).
+        "Patapan | Gm | G4, G2, D3, G4 | 60/2 | G2, Bb3, D4, G4",   // v2.51: ladies' G4 first, then bass/tenor (DFF)
+        "Good King Wenceslas | A | A3, C#4, E4, A4 | 84/2 | A2, A3, C#4, A4",   // v2.43: half = 84 (DFF: 61 was "incredibly slow"; it's lively)
+        "Angels We Have Heard On High | F | F3, C4, F4, A4 | 110/4 | F3, A3, C4, F4, F5, A5",
+        "Love | F | F3, A3, F4 | 72/4 | F2, C3, A3, F4",
+        "The Stars Are With the Voyager | Dm | D3 | 68/4 | A2, D3, F#3, D4",
+        "Laudate Dominum | C | C4, D4, E4, G4 | 75/2 | C3, G3, C4, E4, G4",
+        "Ubi Caritas | Eb | Eb3, Eb4 | 70/4 | Eb2, Bb2, Eb3, G3, Bb3, Eb4",
+        "A Lovely Rose Is All My Song | Fm | F3, Ab3, C4, F4 | 72/4 | F3, A3, C4, F4",
+        "Arise, My Love | Bm | B3, D4, F#4, B4 | 100/4 | B2, F#3, B3, D#4, B4",
+        "Tomorrow Shall Be My Dancing Day | G | D3, D4 | 100/4 | G2, D3, B3, G4",   // v2.18: End G2 (DFF)
+        "Ding Dong Merrily On High | Bb | Bb2, D4, F4, Bb4 | 110/4 | Bb2, D4, F4, Bb4",
+        "White Christmas | C | G3, B3, D4, E4 | 108/4 | D3, B3, E4, F#4",
+        "Silent Night | C | C3, D4, E4, G4 | 96/8 | C3, C4, E4, G4",
+        "Walking Down the Road to Bethlehem | Dm | D3, D4 | 66/2 | E3, E4, E5",
+        GROTTO_SILENT_NIGHT_GERMAN   // v2.40
+        // v2.46–2.52: October and The Day Slipped By here; v2.53 → Upcoming
+      ],
+      // v2.24: the songs' scores on the server (file names only; the music
+      // itself stays behind the token).
+      scores: GROTTO_SCORE_LINKS
+    },
+    {
+      // v2.53 (DFF): placed right after the Grotto on a device that has it
+      // (either id: 2.44 kept the "(updated)" copy on some devices).
+      id: UPCOMING_ID,
+      name: 'Upcoming',
+      after: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
+      lines: [
+        "The Coolin' | F | A3, C4, E4, A4 | 40/4. | F2, C4, F4, A4",
+        "Winter Solstice | D | B3, D4, F#4, D5 | 70/4 | D3, A3, F#4, A4",
+        "October (MAC) | Gm | D3, D4 | 60 | G2, G3, B3, G4",
+        "The Day Slipped By (MAC) | A | A4 | 100 | E3, B3, E4, G#4"
+      ],
+      scores: UPCOMING_SCORE_LINKS
     }
   ];
 
@@ -1705,7 +1856,52 @@
       adds: GROTTO_MAC_SONGS.map(line => ({ after: null, line })) },
     { id: 'grotto-score-links-mac-2026-11-04',
       lists: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
-      links: GROTTO_SCORE_LINKS }
+      links: Object.assign({}, GROTTO_SCORE_LINKS, GROTTO_MAC_LINKS) },
+    // v2.51 (DFF): Patapan's starting pitches G4, G2, D3, G4, played in that
+    // order (the ladies' G4 first). Changes only pitches that still read the
+    // old ones, so pitches set by hand stay.
+    { id: 'grotto-patapan-pitches-2026-11-11',
+      lists: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
+      pitchesTo: { 'Patapan': ['G3, Bb3, D4, G4', 'G4, G2, D3, G4'] } },
+    // v2.51 (DFF): the Grotto in concert order (GROTTO_ORDER). Runs once.
+    { id: 'grotto-order-2026-11-11',
+      lists: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
+      order: GROTTO_ORDER },
+    // v2.52 (DFF, Nov 12): the concert's metronome marks with their beat
+    // notes. Changes only a BPM that still reads the 2.51 value, so one set
+    // by hand stays.
+    { id: 'grotto-tempos-2026-11-12',
+      lists: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
+      bpmTo: {
+        'Patapan': [84, '60/2'],
+        'Good King Wenceslas': [84, '84/2'],
+        'Angels We Have Heard On High': [110, '110/4'],
+        'Love': [72, '72/4'],
+        'The Stars Are With the Voyager': [68, '68/4'],
+        'Laudate Dominum': [75, '75/2'],
+        'Ubi Caritas': [66, '70/4'],
+        'A Lovely Rose Is All My Song': [66, '72/4'],
+        'Arise, My Love': [100, '100/4'],
+        'Tomorrow Shall Be My Dancing Day': [72, '100/4'],
+        'Ding Dong Merrily On High': [110, '110/4'],
+        'White Christmas': [108, '108/4'],
+        'Silent Night': [48, '96/8'],
+        'Silent Night (German)': [48, '96/8'],
+        'Walking Down the Road to Bethlehem': [66, '66/2']
+      } },
+    // v2.53 (DFF, Nov 13): "The Earlier setlist can be deleted." Set aside
+    // in setlistRemovedLists (as 2.44 did), not lost.
+    { id: 'earlier-removed-2026-11-13', removeList: 'earlier-2026' },
+    // v2.53 (DFF): October and The Day Slipped By leave the Grotto for
+    // Upcoming, named "… (MAC)". The device's own line moves (a hand-set
+    // value stays), with its score link.
+    { id: 'upcoming-moves-2026-11-13',
+      lists: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
+      moveTo: UPCOMING_ID, moves: UPCOMING_MOVES },
+    // v2.54 (DFF): The Coolin' counts dotted quarters ("fix the dotted beat").
+    // Changes only a BPM that still reads 40, so one set by hand stays.
+    { id: 'coolin-dotted-2026-11-13', lists: [UPCOMING_ID],
+      bpmTo: { "The Coolin'": [40, '40/4.'] } }
   ];
 
   function applyBuiltinFixes(lib) {
@@ -1719,6 +1915,10 @@
       if (f.adds) { addBuiltinSongs(lib, f); return; }    // v2.40
       if (f.bpmTo) { changeBuiltinBpms(lib, f); return; } // v2.42
       if (f.keepOnly) { keepOnlyList(lib, f); return; }   // v2.44
+      if (f.pitchesTo) { changeBuiltinPitches(lib, f); return; } // v2.51
+      if (f.order) { reorderBuiltinList(lib, f); return; }      // v2.51
+      if (f.removeList) { removeBuiltinList(lib, f); return; }  // v2.53
+      if (f.moves) { moveBuiltinSongs(lib, f); return; }        // v2.53
       const list = lib.lists.find(l => l.id === f.list);
       if (!list || !list.csv) return;
       if (f.replace) { replaceBuiltinList(lib, list, f); return; }
@@ -1801,6 +2001,98 @@
     console.log('*** builtin fix ' + f.id + ': removed ' + drop.name + ', kept ' + keep.name);
   }
 
+  // v2.51: replace starting pitches (3rd field) that still read the old
+  // ones, in the same order.
+  function changeBuiltinPitches(lib, f) {
+    const norm = t => (t || '').split(',').map(x => x.trim()).filter(Boolean).join(', ');
+    f.lists.forEach(id => {
+      const list = lib.lists.find(l => l.id === id);
+      if (!list || !list.csv) return;
+      list.csv = list.csv.split('\n').map(line => {
+        const cols = line.split('|');
+        const pair = f.pitchesTo[(cols[0] || '').trim()];
+        if (!pair || cols.length < 3 || norm(cols[2]) !== pair[0]) return line;
+        cols[2] = ' ' + pair[1] + ' ';
+        console.log('*** builtin fix ' + f.id + ': ' + cols[0].trim() + ' = ' + pair[1]);
+        return cols.join('|');
+      }).join('\n');
+    });
+  }
+
+  // v2.51: put a list's songs in the given order. Songs the order doesn't
+  // name keep their own order after those it does; blank or # lines go too.
+  function reorderBuiltinList(lib, f) {
+    const titleOf = line => (line.split('|')[0] || '').trim();
+    f.lists.forEach(id => {
+      const list = lib.lists.find(l => l.id === id);
+      if (!list || !list.csv) return;
+      const lines = list.csv.split('\n');
+      const named = [], rest = [];
+      f.order.forEach(t => { const at = lines.findIndex(l => titleOf(l) === t && !named.includes(l)); if (at >= 0) named.push(lines[at]); });
+      lines.forEach(l => { if (!named.includes(l)) rest.push(l); });
+      list.csv = named.concat(rest).join('\n');
+      console.log('*** builtin fix ' + f.id + ': ' + list.name + ' reordered');
+    });
+  }
+
+  // v2.53: remove a built-in list from the device. It is set aside in
+  // setlistRemovedLists (as keepOnly does); its id stays in `seeded`, so it
+  // never comes back. If it was current, the first list left becomes current.
+  function removeBuiltinList(lib, f) {
+    const drop = lib.lists.find(l => l.id === f.removeList);
+    if (!drop) return;
+    let removed = [];
+    try { removed = JSON.parse(safeGetItem(REMOVED_LISTS_KEY) || '[]'); } catch (err) { removed = []; }
+    if (!Array.isArray(removed)) removed = [];
+    removed.push(Object.assign({ removedBy: f.id }, drop));
+    safeSetItem(REMOVED_LISTS_KEY, JSON.stringify(removed));
+    lib.lists.splice(lib.lists.indexOf(drop), 1);
+    if (lib.currentId === drop.id) lib.currentId = lib.lists.length ? lib.lists[0].id : null;
+    console.log('*** builtin fix ' + f.id + ': removed ' + drop.name);
+  }
+
+  // v2.53: move songs from the named lists to another list, renamed
+  // (moves = { old title: new title }). The device's own line goes, so a
+  // value set by hand stays; it takes the place of the target's line of the
+  // new name (or goes at the end), and its score link moves with it. A song
+  // no longer in the source lists leaves the target as it is.
+  function moveBuiltinSongs(lib, f) {
+    const titleOf = line => (line.split('|')[0] || '').trim();
+    const target = lib.lists.find(l => l.id === f.moveTo);
+    Object.keys(f.moves).forEach(oldTitle => {
+      const newTitle = f.moves[oldTitle];
+      let moved = null, link = null;
+      f.lists.forEach(id => {
+        const list = lib.lists.find(l => l.id === id);
+        if (!list || !list.csv) return;
+        const lines = list.csv.split('\n');
+        const at = lines.findIndex(line => titleOf(line) === oldTitle);
+        if (at < 0) return;
+        if (moved === null) moved = lines[at];
+        lines.splice(at, 1);
+        list.csv = lines.join('\n');
+        if (list.scores && list.scores[oldTitle]) {
+          if (link === null) link = list.scores[oldTitle];
+          delete list.scores[oldTitle];
+        }
+        console.log('*** builtin fix ' + f.id + ': ' + oldTitle + ' left ' + list.name);
+      });
+      if (!target || moved === null) return;
+      const cols = moved.split('|');
+      cols[0] = newTitle + ' ';
+      const line = cols.join('|');
+      const lines = (target.csv || '').split('\n');
+      const at = lines.findIndex(l => titleOf(l) === newTitle);
+      if (at >= 0) lines[at] = line; else lines.push(line);
+      target.csv = lines.join('\n');
+      if (link) {
+        if (!target.scores || typeof target.scores !== 'object') target.scores = {};
+        target.scores[newTitle] = link;
+      }
+      console.log('*** builtin fix ' + f.id + ': ' + newTitle + ' in ' + target.name);
+    });
+  }
+
   // v2.42: change a BPM (4th field) that still reads the old value.
   function changeBuiltinBpms(lib, f) {
     f.lists.forEach(id => {
@@ -1809,7 +2101,7 @@
       list.csv = list.csv.split('\n').map(line => {
         const cols = line.split('|');
         const pair = f.bpmTo[(cols[0] || '').trim()];
-        if (!pair || cols.length < 4 || Number(cols[3].trim()) !== pair[0]) return line;
+        if (!pair || cols.length < 4 || cols[3].trim() !== String(pair[0])) return line;   // v2.52: exact (a "84/2" isn't 84)
         cols[3] = ' ' + pair[1] + ' ';
         console.log('*** builtin fix ' + f.id + ': ' + cols[0].trim() + ' = ' + pair[1]);
         return cols.join('|');
@@ -2221,6 +2513,37 @@
   const MAX_BPM = 240;
   const METRONOME_MODE_KEY = 'setlistMetronomeMode';
 
+  // v2.52 (DFF): a tempo may name its beat note: "96/8" is eighth = 96,
+  // "60/2" half = 60, "110/4" quarter = 110. Plain "96" leaves the beat to
+  // the score (or to nothing, for a song with no score). BEAT_QUARTERS gives
+  // the beat's length in quarter notes, as the score map's beatUnit does.
+  // v2.54 (DFF): a dot after the beat note makes it dotted: "40/4." is
+  // dotted quarter = 40 (compound meters: The Coolin' in 12/8). A dotted
+  // beat is kept as the string '4.' (plain beats stay numbers 2, 4, 8).
+  const BEAT_QUARTERS = { 2: 2, 4: 1, 8: 0.5, '2.': 3, '4.': 1.5, '8.': 0.75 };
+  const BEAT_NAMES = { 2: 'half notes', 4: 'quarter notes', 8: 'eighth notes',
+    '2.': 'dotted half notes', '4.': 'dotted quarter notes', '8.': 'dotted eighth notes' };
+  const TEMPO_RE = /^(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+)\s*(\.?))?$/;
+
+  // "96/8" → { bpm: 96, beat: 8 }; "40/4." → { bpm: 40, beat: '4.' };
+  // "96" → { bpm: 96, beat: null }; else null.
+  // whole: true asks for a whole number in range (the Songs form).
+  function parseTempo(text, whole) {
+    const m = String(text || '').trim().match(TEMPO_RE);
+    if (!m) return null;
+    const num = Number(m[1]), beat = m[2] ? (m[3] ? m[2] + '.' : Number(m[2])) : null;
+    if (!Number.isFinite(num)) return null;
+    if (beat !== null && !BEAT_QUARTERS[beat]) return null;
+    if (whole && (!Number.isInteger(num) || num < MIN_BPM || num > MAX_BPM)) return null;
+    return { bpm: clampBpm(num), beat };
+  }
+
+  // A song's tempo as it's written in the setlist: "96/8", "100" or ''.
+  function tempoText(s) {
+    if (!s || s.bpm == null) return '';
+    return s.beat ? s.bpm + '/' + s.beat : String(s.bpm);
+  }
+
   function clampBpm(val) {
     return Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(val)));
   }
@@ -2259,18 +2582,15 @@
         const key = (parts.length >= 3 ? parts[1] : '').trim();
         const pitchPart = parts.length >= 3 ? parts[2] : (parts[1] || '');
         const bpmRaw = (parts.length >= 4 ? parts[3] : '').trim();
-        let bpm = null;
-        if (bpmRaw) {
-          const num = Number(bpmRaw);
-          if (Number.isFinite(num)) bpm = clampBpm(num);
-        }
+        const tempo = parseTempo(bpmRaw);   // v2.52: "96/8" = eighth = 96
+        const bpm = tempo ? tempo.bpm : null, beat = tempo ? tempo.beat : null;
         const pitches = pitchPart.split(',').map(s => s.trim()).filter(Boolean).map(p => ({
           name: spellForKey(formatNoteName(p), key),
           hz: noteToHz(p)
         }));
         const end = parseEndPitches(parts.length >= 5 ? parts[4] : '');
         const notes = parts.length >= 6 ? cleanNotes(parts.slice(5).join('/')) : '';   // v2.21
-        return { title, key, pitches, bpm, end, notes };
+        return { title, key, pitches, bpm, beat, end, notes };
       })
       .filter(s => s.title);
   }
@@ -2290,7 +2610,7 @@
   function songsToCsvLines(list) {
     return list.map(s => {
       const pitchStr = s.pitches.map(p => p.name).join(', ');
-      const line = `${s.title} | ${s.key || ''} | ${pitchStr} | ${s.bpm != null ? s.bpm : ''}`;
+      const line = `${s.title} | ${s.key || ''} | ${pitchStr} | ${tempoText(s)}`;   // v2.52: with its beat note
       const endStr = s.end && s.end.length ? s.end.map(p => p.name).join(', ') : '';
       // v2.21: Notes are the 6th field; an empty End field holds its place.
       if (s.notes) return `${line} | ${endStr} | ${s.notes}`;
@@ -2325,11 +2645,11 @@
     if (!Array.isArray(lib.seeded)) lib.seeded = [];
 
     // First run of 2.2 on this device: keep a 2.1 list the user had edited
-    // as its own setlist (an untouched one is the "Earlier setlist" built-in).
+    // as its own setlist (an untouched one was the "Earlier setlist" built-in,
+    // which 2.53 dropped: EARLIER_LINES).
     if (lib.lists.length === 0 && lib.seeded.length === 0) {
       const old = safeGetItem(STORAGE_KEY);
-      const oldBuiltin = BUILTIN_SETLISTS.find(b => b.id === 'earlier-2026');
-      if (old && old.trim() && (!oldBuiltin || normalizeCsv(old) !== normalizeCsv(oldBuiltin.lines.join('\n')))) {
+      if (old && old.trim() && normalizeCsv(old) !== normalizeCsv(EARLIER_LINES.join('\n'))) {
         lib.lists.push({ id: newSetlistId(), name: 'My saved setlist (from 2.1)', csv: old });
       }
     }
@@ -2345,7 +2665,19 @@
       arrivals.push(added);
       if (b.isDefault) lib.currentId = b.id;
     });
-    lib.lists = arrivals.concat(lib.lists);
+    // v2.53: a built-in with `after` goes right after that list when the
+    // device has it; the rest arrive ahead of existing lists, as before.
+    const afterId = a => {
+      const b = BUILTIN_SETLISTS.find(x => x.id === a.id);
+      if (!b || !b.after || arrivals.some(x => b.after.includes(x.id))) return null;
+      return [].concat(b.after).find(id => lib.lists.some(l => l.id === id)) || null;
+    };
+    const placed = arrivals.filter(a => !afterId(a));
+    arrivals.filter(a => afterId(a)).forEach(a => {
+      const id = afterId(a);
+      lib.lists.splice(lib.lists.findIndex(l => l.id === id) + 1, 0, a);
+    });
+    lib.lists = placed.concat(lib.lists);
     applyBuiltinFixes(lib);
 
     if (lib.lists.length === 0) lib.lists.push({ id: newSetlistId(), name: 'New setlist', csv: '' });
@@ -2684,6 +3016,7 @@
       played.appendChild(b);
       if (!k.inKey) played.append(' (not in the key)');
     }
+    HandPoints.keyTap(k);   // v2.50: with the point editor open, a tapped key goes into Pitches
   }
 
   function changeSong(delta) {
@@ -3189,10 +3522,11 @@
     await preloadSongBuffers(song);
 
     const duration = parseFloat(document.getElementById('durationSlider').value);
-    const sortedPitches = [...song.pitches].sort((a, b) => a.hz - b.hz);
+    // v2.51 (DFF): in the order written, not sorted low to high, so a song
+    // can sound one part's entrance first (Patapan: G4, then G2 D3 G4).
     const rollDelay = parseFloat(document.getElementById('rollSpeedSlider').value);
-    
-    sortedPitches.forEach((p, i) => {
+
+    song.pitches.forEach((p, i) => {
       playPianoNote(p, i * rollDelay, duration);
     });
   }
@@ -3283,7 +3617,12 @@
 
   function updateMetronomeBpmLabel() {
     const el = document.getElementById('metronomeBpmVal');
-    if (el) el.textContent = sessionBpm != null ? `${sessionBpm} BPM` : '\u2014';
+    if (el) {
+      // v2.52: the beat note under the number when the song names one
+      const song = currentSong();
+      const beat = sessionBpm != null && song && song.beat ? BEAT_NAMES[song.beat] : '';
+      el.innerHTML = sessionBpm != null ? `${sessionBpm} BPM` + (beat ? `<span class="bpm-beat">${beat}</span>` : '') : '\u2014';
+    }
     if (spot.map) renderPassageInfo();   // v2.27: the passage plays at this tempo
     const btn = document.getElementById('metronomeToggleBtn');
     if (btn) {
@@ -3449,7 +3788,7 @@
       meta.className = 'song-list-meta';
       const pitchStr = song.pitches.map(p => p.name).join(', ');
       meta.textContent = (song.key ? `Key: ${song.key} — ` : '') + pitchStr +
-        (song.bpm != null ? ` — \u266a=${song.bpm}` : '') +
+        (song.bpm != null ? ` — \u266a=${tempoText(song)}` : '') +
         (song.end && song.end.length ? ` — ends ${song.end.map(p => p.name).join(', ')}` : '') +
         (song.notes ? ` — \u201c${song.notes}\u201d` : '') +   // v2.21
         (scoreFileFor(song.title) ? ' — \u266b score' : '');   // v2.17
@@ -3531,7 +3870,7 @@
       titleInput.value = song.title;
       keyInput.value = song.key || '';
       pitchInput.value = song.pitches.map(p => p.name).join(', ');
-      tempoInput.value = song.bpm != null ? String(song.bpm) : '';
+      tempoInput.value = tempoText(song);   // v2.52
       endInput.value = (song.end || []).map(p => p.name).join(', ');
       notesInput.value = song.notes || '';
     } else {
@@ -3633,13 +3972,13 @@
       preview.className = 'field-hint';
       return;
     }
-    const num = Number(raw);
-    if (!Number.isFinite(num) || !Number.isInteger(num) || num < MIN_BPM || num > MAX_BPM) {
-      preview.textContent = `Enter a whole number between ${MIN_BPM} and ${MAX_BPM}, or leave blank.`;
+    const t = parseTempo(raw, true);   // v2.52: may carry its beat note
+    if (!t) {
+      preview.textContent = `Enter a whole number between ${MIN_BPM} and ${MAX_BPM} (and /2, /4 or /8 for the beat note), or leave blank.`;
       preview.className = 'field-hint error';
       return;
     }
-    preview.textContent = `${num} BPM`;
+    preview.textContent = `${t.bpm} BPM` + (t.beat ? `, ${BEAT_NAMES[t.beat]}` : '');
     preview.className = 'field-hint ok';
   }
 
@@ -3665,14 +4004,14 @@
       alert(`Couldn't read pitch "${badPitch}". Use note + octave, e.g. Bb4, F#3.`);
       return;
     }
-    let bpm = null;
+    let bpm = null, beat = null;
     if (tempoVal) {
-      const num = Number(tempoVal);
-      if (!Number.isFinite(num) || !Number.isInteger(num) || num < MIN_BPM || num > MAX_BPM) {
-        alert(`Tempo must be a whole number between ${MIN_BPM} and ${MAX_BPM}, or left blank.`);
+      const t = parseTempo(tempoVal, true);   // v2.52: "96/8" = eighth = 96
+      if (!t) {
+        alert(`Tempo must be a whole number between ${MIN_BPM} and ${MAX_BPM}, with /2, /4 or /8 after it if you like (96/8 = eighth notes), or left blank.`);
         return;
       }
-      bpm = num;
+      bpm = t.bpm; beat = t.beat;
     }
     const rawEnd = endVal.split(',').map(s => s.trim()).filter(Boolean);
     const badEnd = rawEnd.find(p => noteNameToAbsoluteSemitone(p) === null);
@@ -3681,7 +4020,7 @@
       return;
     }
     const pitches = rawPitches.map(p => ({ name: spellForKey(formatNoteName(p), key), hz: noteToHz(p) }));
-    const song = { title, key, pitches, bpm, end: parseEndPitches(endVal), notes };
+    const song = { title, key, pitches, bpm, beat, end: parseEndPitches(endVal), notes };
 
     if (editingIndex >= 0) {
       // v2.17: a renamed song keeps its score link.
@@ -4904,10 +5243,10 @@
   // Takes the score's value for the fields named in `take`. Pitches are
   // respelled if the key changes.
   function applyScoreFields(song, fromScore, take) {
-    const out = { title: song.title, key: song.key, pitches: song.pitches, bpm: song.bpm, end: song.end || [], notes: song.notes || '' };   // v2.21: notes stay
+    const out = { title: song.title, key: song.key, pitches: song.pitches, bpm: song.bpm, beat: song.beat || null, end: song.end || [], notes: song.notes || '' };   // v2.21: notes stay; v2.52: beat
     if (take.includes('key')) out.key = fromScore.key;
     if (take.includes('pitches')) out.pitches = fromScore.pitches;
-    if (take.includes('bpm')) out.bpm = fromScore.bpm;
+    if (take.includes('bpm')) { out.bpm = fromScore.bpm; out.beat = null; }   // v2.52: the score's own beat
     if (take.includes('end')) out.end = fromScore.end;
     out.pitches = out.pitches.map(p => ({ name: spellForKey(p.name, out.key), hz: p.hz }));
     return out;
@@ -5623,6 +5962,7 @@
 
   async function updateScoreSpot() {
     updateScoreHint();   // v2.36
+    HandPoints.update();   // v2.50: a song with no score shows its own points instead
     const box = document.getElementById('scoreSpot');
     if (!box) return;
     const song = currentSong();
@@ -5649,7 +5989,7 @@
       spot.map = map;
       spot.order = ScoreReader.order(rec.map);
       setSpotPos(spot.byFile[file] || 0);
-      spot.emph = spot.emphByFile[file] !== undefined && spot.emphByFile[file] < rec.map.parts.length ? spot.emphByFile[file] : -1;   // v2.27
+      spot.emph = spot.emphByFile[file] !== undefined && spot.emphByFile[file] < rec.map.parts.length ? spot.emphByFile[file] : myPartIndex(rec.map.parts);   // v2.27; v2.49: My part
       setSpotStatus('', '');
       renderSpot();
     } catch (err) {
@@ -5870,19 +6210,30 @@
   }
   function pointEditFor(title) {
     const e = (title && loadPointsDoc().songs[title]) || {};
-    return { hide: Array.isArray(e.hide) ? e.hide.slice() : [], add: Array.isArray(e.add) ? e.add.map(a => Object.assign({}, a)) : [] };
+    return { hide: Array.isArray(e.hide) ? e.hide.slice() : [], add: Array.isArray(e.add) ? e.add.map(a => Object.assign({}, a)) : [],
+      // v2.50: pts = points made by hand for a song with no score: [{ label, bar, p: ['F3', ...] }]
+      pts: Array.isArray(e.pts) ? e.pts.map(a => ({ label: a.label || '', bar: a.bar == null ? null : a.bar, p: Array.isArray(a.p) ? a.p.slice() : [] })) : [] };
+  }
+
+  // v2.50: what goes to the server for a song (and what "unchanged since it
+  // was sent" compares): hide and add as before, pts only when there are any.
+  function editBody(e) {
+    const out = { hide: e.hide || [], add: e.add || [] };
+    if (e.pts && e.pts.length) out.pts = e.pts;
+    return out;
   }
 
   function pointsChanged() {
     pointsRev++;
     if (spot.map) renderSpot();
+    HandPoints.update();   // v2.50
   }
 
   function setSongEdit(title, edit) {
     if (!title) return;
     const d = loadPointsDoc();
-    if (!edit.hide.length && !edit.add.length) delete d.songs[title];
-    else d.songs[title] = { hide: edit.hide, add: edit.add, t: Date.now() };
+    if (!edit.hide.length && !edit.add.length && !(edit.pts && edit.pts.length)) delete d.songs[title];
+    else d.songs[title] = Object.assign(editBody(edit), { t: Date.now() });   // v2.50: + pts
     if (!d.pending.songs.includes(title)) d.pending.songs.push(title);
     savePointsDoc(d);
     pointsChanged();
@@ -5920,7 +6271,7 @@
         const d = loadPointsDoc();
         const jobs = [];
         if (d.pending.kinds) jobs.push({ kinds: d.kinds || null });
-        d.pending.songs.forEach(t => jobs.push({ song: t, edit: d.songs[t] ? { hide: d.songs[t].hide, add: d.songs[t].add } : {} }));
+        d.pending.songs.forEach(t => jobs.push({ song: t, edit: d.songs[t] ? editBody(d.songs[t]) : {} }));
         if (!jobs.length) break;
         for (const body of jobs) {
           if (navigator.onLine === false) throw new Error('offline');
@@ -5938,7 +6289,12 @@
           if (body.song !== undefined) {
             const mine = now.songs[body.song];
             const sent = body.edit.hide ? body.edit : null;
-            if (JSON.stringify(mine ? { hide: mine.hide, add: mine.add } : null) === JSON.stringify(sent)) {
+            // v2.50: a server older than 1.2.0 drops hand-made points; keep them
+            // here (still pending) until the endpoint is updated
+            const got = j.points && j.points.songs && j.points.songs[body.song];
+            const dropped = !!(sent && sent.pts && !(got && Array.isArray(got.pts) && got.pts.length));
+            if (dropped) HandPoints.serverTooOld();
+            if (!dropped && JSON.stringify(mine ? editBody(mine) : null) === JSON.stringify(sent)) {
               now.pending.songs = now.pending.songs.filter(t => t !== body.song);
             }
           }
@@ -6144,6 +6500,332 @@
       return `<button type="button" onclick="showPoint('${k}')" title="Show this point again">m. ${ms[mi].n}${twice ? ' (' + (kk === 1 ? '1st' : kk === 2 ? '2nd' : kk + 'th') + ')' : ''} &#8634;</button>`;
     }).join('');
   }
+
+  // ---- v2.50: points for a song with no score ----
+  // DFF: "I definitely want to be able to add points for the songs with no
+  // score -- this will be very helpful for me in rehearsal." His answers
+  // (Nov 9): a plain chord (no Bring out); only for songs with no score; a
+  // bar number is enough (no beat).
+  // A point is { label, bar, p } (bar may be null; p = pitch names). They are
+  // kept with the song's other point edits (setlistPoints.songs[title].pts),
+  // so they sync to members by song title like the rest. The first card is
+  // the song's starting pitches, the last its End chord.
+  const HandPoints = (() => {
+    const MAX_PITCHES = 12, MAX_POINTS = 200;
+    const NOTE_RE = /^[A-Ga-g][#b]?[0-8]$/;
+    const st = {
+      sel: {},          // song title -> index of the chosen card (session only)
+      edit: false,      // the editor is open
+      editing: null,    // index in pts of the point loaded into the fields
+      undo: null,       // { title, before }
+      list: [],         // the cards drawn
+      key: '',          // what the strip was drawn from
+      oldServer: false  // the scores server dropped the points (older than 1.2.0)
+    };
+    const el = id => document.getElementById(id);
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+    // [{ name, midi }], low to high; unreadable names left out
+    function notesOf(names) {
+      return names.map(n => ({ name: n, midi: noteNameToAbsoluteSemitone(n) }))
+        .filter(n => n.midi !== null).sort((a, b) => a.midi - b.midi);
+    }
+
+    // By bar number; points with no bar after those, in the order added.
+    function sorted(pts) {
+      return pts.map((x, i) => ({ x, i }))
+        .sort((a, b) => (a.x.bar == null ? 1e9 : a.x.bar) - (b.x.bar == null ? 1e9 : b.x.bar) || a.i - b.i);
+    }
+
+    // The cards: Start, the points, End.
+    function cardList(song) {
+      const out = [];
+      if (song.pitches && song.pitches.length) {
+        out.push({ kind: 'start', head: 'Start', why: 'Starting pitches', names: song.pitches.map(p => p.name) });
+      }
+      sorted(pointEditFor(song.title).pts).forEach(({ x, i }) => {
+        const bar = x.bar != null ? 'm. ' + x.bar : '';
+        out.push({ kind: 'pt', idx: i, head: x.label || bar || 'Point', why: x.label ? bar : '', names: x.p });
+      });
+      if (song.end && song.end.length) {
+        out.push({ kind: 'end', head: 'End', why: 'The song’s End chord', names: song.end.map(p => p.name) });
+      }
+      return out;
+    }
+
+    function fifthsOf(song) {
+      const k = parseKeyName(song.key);
+      if (!k) return 0;
+      return keySignatureCount(k.letter, k.acc, k.isMinor) || 0;
+    }
+
+    function isShown(song) {
+      if (!song || !rehearsalModeOn() || scoreFileFor(song.title)) return false;
+      return isDirectorDevice() || pointEditFor(song.title).pts.length > 0;
+    }
+
+    function selIndex(song) {
+      const i = st.sel[song.title] || 0;
+      return Math.min(Math.max(i, 0), Math.max(0, st.list.length - 1));
+    }
+
+    function cardHtml(x, i, fifths) {
+      const notes = notesOf(x.names);
+      const label = x.head + (x.why ? ', ' + x.why : '') + ': ' + notes.map(n => n.name).join(', ');
+      const del = st.edit && x.kind === 'pt'
+        ? `<button type="button" class="pt-x" data-i="${i}" aria-label="${esc('Delete the point ' + x.head)}" title="Delete this point">&#10005;</button>` : '';
+      return `<div class="pt-cell">${del}<button type="button" class="pt-card is-${x.kind}" data-i="${i}" aria-label="${esc(label)}">` +
+        `<span class="pt-m">${esc(x.head)}</span><span class="pt-why">${esc(x.why)}</span>` +
+        `<span class="pt-staff">${drawGrandStaff(notes, [], fifths)}</span>` +
+        `<span class="pt-notes">${notes.map(n => esc(prettyAcc(n.name))).join(' ')}</span></button></div>`;
+    }
+
+    function update() {
+      const box = el('handSpot');
+      if (!box) return;
+      const song = currentSong();
+      if (!isShown(song)) {
+        box.hidden = true;
+        st.key = '';
+        return;
+      }
+      box.hidden = false;
+      const director = isDirectorDevice();
+      if (!director && st.edit) { st.edit = false; st.editing = null; }
+      const key = song.title + '|' + song.key + '|' + song.pitches.map(p => p.name).join(',') + '|' +
+        (song.end || []).map(p => p.name).join(',') + '|' + pointsRev + '|' + (st.edit ? 'e' : '');
+      if (key !== st.key) {
+        if (st.key.split('|')[0] !== song.title) {   // another song: nothing carried over
+          st.editing = null; st.undo = null;
+          ['handLabel', 'handBar', 'handPitches'].forEach(id => { el(id).value = ''; });
+          el('handEditMsg').textContent = '';
+        }
+        st.key = key;
+        st.list = cardList(song);
+        const f = fifthsOf(song);
+        const strip = el('handStrip');
+        strip.innerHTML = st.list.map((x, i) => cardHtml(x, i, f)).join('');
+        strip.classList.toggle('is-editing', st.edit);
+        const n = st.list.filter(x => x.kind === 'pt').length;
+        el('handCount').textContent = n ? n + (n === 1 ? ' point' : ' points')
+          : director ? 'none yet · ✎ Edit points adds one' : '';
+      }
+      el('handTools').hidden = !director;
+      el('handEditBtn').setAttribute('aria-pressed', st.edit ? 'true' : 'false');
+      el('handEditBar').hidden = !st.edit;
+      light(song);
+      if (st.edit) formChanged();
+    }
+
+    // Light the chosen card and name it on the button.
+    function light(song) {
+      const strip = el('handStrip');
+      const i = selIndex(song);
+      [...strip.querySelectorAll('.pt-card')].forEach(c => {
+        const on = Number(c.dataset.i) === i;
+        const x = st.list[Number(c.dataset.i)];
+        c.classList.toggle('is-on', on);
+        c.classList.toggle('is-editing', !!(st.edit && x && x.kind === 'pt' && x.idx === st.editing));
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (!on) return;
+        const cell = c.parentElement, l = cell.offsetLeft, r = l + cell.offsetWidth;
+        if (l < strip.scrollLeft + 4 || r > strip.scrollLeft + strip.clientWidth - 4) {
+          strip.scrollLeft = Math.max(0, l - Math.round((strip.clientWidth - cell.offsetWidth) / 2));
+        }
+      });
+      const x = st.list[i];
+      const btn = el('handPlay');
+      btn.disabled = !x;
+      btn.innerHTML = (x && x.kind === 'end' ? '&#9654; End chord' : '&#9654; Starting chord') +
+        (x ? '<span class="bl-sub">' + esc(x.head + (x.kind === 'pt' && x.why ? ' · ' + x.why : '')) + '</span>' : '');
+    }
+
+    function tap(ev) {
+      const song = currentSong();
+      if (!song) return;
+      const del = ev.target.closest && ev.target.closest('.pt-x');
+      if (del) { remove(Number(del.dataset.i)); return; }
+      const c = ev.target.closest && ev.target.closest('.pt-card');
+      if (!c) return;
+      const i = Number(c.dataset.i), x = st.list[i];
+      if (!x) return;
+      st.sel[song.title] = i;
+      if (st.edit) {
+        if (x.kind === 'pt') loadForm(song, x.idx);
+        else if (st.editing !== null) clearForm();
+      }
+      light(song);
+      console.log('*** hand point: ' + x.head);
+    }
+
+    // ▶: the chosen card's pitches, rolled low to high (the End card as one
+    // chord, as ▶ End plays it). v2.51: the Start card rolls in the order
+    // written, as Play Chord does.
+    async function play() {
+      initAudio();   // inside the tap, before the await below (v2.16)
+      stopAudio();
+      const song = currentSong();
+      if (!song || el('handSpot').hidden) return;
+      const x = st.list[selIndex(song)];
+      if (!x) return;
+      const notes = x.kind === 'start'
+        ? x.names.map(n => ({ name: n, midi: noteNameToAbsoluteSemitone(n) })).filter(n => n.midi !== null)
+        : notesOf(x.names);
+      await preloadNoteRoots(notes.map(n => n.name));
+      const duration = parseFloat(el('durationSlider').value);
+      const roll = x.kind === 'end' ? 0 : parseFloat(el('rollSpeedSlider').value);
+      notes.forEach((n, i) => playPianoNote({ name: n.name, hz: noteToHz(n.name) }, i * roll, duration));
+      console.log('*** hand point: played ' + x.head + ' (' + notes.map(n => n.name).join(' ') + ')');
+    }
+
+    // ---- the editor (director only) ----
+    function toggleEdit() {
+      if (!isDirectorDevice()) return;
+      st.edit = !st.edit;
+      st.editing = null;
+      st.undo = null;
+      el('handEditMsg').textContent = '';
+      if (st.edit) ['handLabel', 'handBar', 'handPitches'].forEach(id => { el(id).value = ''; });
+      update();
+    }
+
+    // What the fields hold: { label, bar, p, bad, barBad }
+    function readForm() {
+      const label = el('handLabel').value.replace(/\s+/g, ' ').trim().slice(0, 80);
+      const barText = el('handBar').value.trim();
+      const barNum = /^\d{1,4}$/.test(barText) ? parseInt(barText, 10) : NaN;
+      const raw = el('handPitches').value.split(/[\s,;]+/).map(t => t.trim()).filter(Boolean);
+      const bad = raw.filter(t => !NOTE_RE.test(t) || noteNameToAbsoluteSemitone(t) === null);
+      const p = [];
+      raw.filter(t => !bad.includes(t)).map(formatNoteName).forEach(n => { if (!p.includes(n)) p.push(n); });
+      return { label, bar: barText === '' ? null : barNum, barBad: barText !== '' && !(barNum >= 1), p, bad };
+    }
+
+    function formChanged() {
+      const f = readForm();
+      const hint = el('handHint'), btn = el('handAddBtn');
+      let text = '', err = true;
+      if (f.bad.length) text = 'Couldn’t read: ' + f.bad.join(', ') + '. Use note + octave, e.g. Bb3, F#4.';
+      else if (f.p.length > MAX_PITCHES) text = 'At most ' + MAX_PITCHES + ' pitches.';
+      else if (f.barBad) text = 'Bar is a number, or leave it empty.';
+      else if (!f.p.length) { text = 'Type the pitches, or tap them on the keyboard below.'; err = false; }
+      else if (!f.label && f.bar === null) { text = notesOf(f.p).map(n => prettyAcc(n.name)).join(' ') + ' · give it a label or a bar number.'; err = false; }
+      else { text = notesOf(f.p).map(n => prettyAcc(n.name)).join(' ') + ' · tap a key below to add or take away a note.'; err = false; }
+      hint.textContent = text;
+      hint.classList.toggle('error', err);
+      const ready = !f.bad.length && !f.barBad && f.p.length > 0 && f.p.length <= MAX_PITCHES && (f.label !== '' || f.bar !== null);
+      btn.disabled = !ready;
+      btn.innerHTML = st.editing !== null ? '&#10003; Save point' : '&#xFF0B; Add point';
+      el('handClearBtn').hidden = st.editing === null && !el('handLabel').value && !el('handBar').value && !el('handPitches').value;
+      return ready ? f : null;
+    }
+
+    function loadForm(song, idx) {
+      const x = pointEditFor(song.title).pts[idx];
+      if (!x) return;
+      st.editing = idx;
+      el('handLabel').value = x.label || '';
+      el('handBar').value = x.bar != null ? String(x.bar) : '';
+      el('handPitches').value = notesOf(x.p).map(n => n.name).join(', ');
+      formChanged();
+    }
+
+    function clearForm() {
+      st.editing = null;
+      ['handLabel', 'handBar', 'handPitches'].forEach(id => { el(id).value = ''; });
+      formChanged();
+      const song = currentSong();
+      if (song && !el('handSpot').hidden) light(song);
+    }
+
+    function msg(text) {
+      const m = el('handEditMsg');
+      m.textContent = text + (st.oldServer ? ' Kept on this device; members get it once the scores server has its 1.2.0 update.' : '');
+      if (!st.undo) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = '↶ Undo';
+      b.onclick = undo;
+      m.appendChild(document.createTextNode(' '));
+      m.appendChild(b);
+    }
+
+    const nameOf = x => (x.label ? '“' + x.label + '”' : '') + (x.label && x.bar != null ? ', ' : '') + (x.bar != null ? 'm. ' + x.bar : '');
+
+    // ＋ Add point / ✓ Save point
+    function save() {
+      const song = currentSong();
+      if (!song || !st.edit || !isDirectorDevice()) return;
+      const f = formChanged();
+      if (!f) return;
+      const title = song.title;
+      const before = pointEditFor(title), ed = pointEditFor(title);
+      const pt = { label: f.label, bar: f.bar, p: notesOf(f.p).map(n => n.name) };
+      const changing = st.editing !== null && ed.pts[st.editing];
+      if (!changing && ed.pts.length >= MAX_POINTS) { msg('That’s the most points a song can hold (' + MAX_POINTS + ').'); return; }
+      let at;
+      if (changing) { ed.pts[st.editing] = pt; at = st.editing; }
+      else { ed.pts.push(pt); at = ed.pts.length - 1; }
+      st.undo = { title, before };
+      st.editing = null;
+      ['handLabel', 'handBar', 'handPitches'].forEach(id => { el(id).value = ''; });
+      // choose the new card (its place among the cards follows its bar number)
+      const order = sorted(ed.pts).map(o => o.i);
+      st.sel[title] = (song.pitches && song.pitches.length ? 1 : 0) + order.indexOf(at);
+      setSongEdit(title, ed);
+      msg((changing ? 'Saved ' : 'Added ') + nameOf(pt) + '.');
+      console.log('*** hand point: ' + (changing ? 'saved ' : 'added ') + nameOf(pt) + ' in ' + title);
+    }
+
+    // ✕ on a card
+    function remove(i) {
+      const song = currentSong();
+      const x = st.list[i];
+      if (!song || !x || x.kind !== 'pt' || !isDirectorDevice()) return;
+      const title = song.title;
+      const before = pointEditFor(title), ed = pointEditFor(title);
+      const gone = ed.pts.splice(x.idx, 1)[0];
+      if (!gone) return;
+      st.undo = { title, before };
+      if (st.editing !== null) clearForm();
+      if ((st.sel[title] || 0) >= i && (st.sel[title] || 0) > 0) st.sel[title] = (st.sel[title] || 0) - 1;
+      setSongEdit(title, ed);
+      msg('Deleted ' + nameOf(gone) + '.');
+      console.log('*** hand point: deleted ' + nameOf(gone) + ' in ' + title);
+    }
+
+    function undo() {
+      const u = st.undo;
+      if (!u) return;
+      st.undo = null;
+      st.editing = null;
+      setSongEdit(u.title, u.before);
+      msg('Undone.');
+    }
+
+    // A key tapped on the Rehearsal Mode keyboard while the editor is open:
+    // its note goes into Pitches; tapped again, it comes out.
+    function keyTap(k) {
+      if (!st.edit || el('handSpot').hidden || !k) return;
+      const written = writtenName(k);
+      const name = NOTE_RE.test(written) && noteNameToAbsoluteSemitone(written) !== null ? written : k.play.name;
+      const midi = noteNameToAbsoluteSemitone(name);
+      const f = readForm();
+      const have = f.p.filter(n => noteNameToAbsoluteSemitone(n) === midi);
+      const p = have.length ? f.p.filter(n => !have.includes(n)) : f.p.concat([name]);
+      el('handPitches').value = notesOf(p).map(n => n.name).concat(f.bad).join(', ');
+      formChanged();
+    }
+
+    function serverTooOld() {
+      if (st.oldServer) return;
+      st.oldServer = true;
+      console.log('*** hand points: the scores server is older than 1.2.0; points kept on this device');
+      if (st.edit && !el('handSpot').hidden) msg(el('handEditMsg').firstChild ? el('handEditMsg').firstChild.textContent : '');
+    }
+
+    return { update, tap, play, toggleEdit, formChanged, save, clearForm, remove, undo, keyTap, serverTooOld, cardList, state: st };
+  })();
 
   // ---- v2.34: the points strip ----
   // One card per point: the bar (and which time through), why it's a point,
@@ -6400,6 +7082,8 @@
     const staff = document.getElementById('spotStaff');
     if (!staff || !spot.map) return;
     renderStaffViewTabs();   // v2.33
+    renderLeadIn();          // v2.48
+    renderPractice();        // v2.49
     if (passage.running && passage.frame) { showPassageFrame(passage.frame); return; }   // v2.29
     const ch = spotChord(spot.map, spot.mi, spotOff());
     const m = spot.map.measures[spot.mi];
@@ -6552,6 +7236,7 @@
   // v2.37: the brought-out part's notes at this spot (sung now, or the ones it
   // enters on), as a set of MIDI numbers; null when All.
   const START_SOFT = 0.35;
+  const OWN_NOTE_GAP = 0.35, OWN_NOTE_MIN = 1.2;   // v2.49: the brought-out part's note after the chord
   function emphMidis() {
     if (!spot.map || spot.emph == null || spot.emph < 0) return null;
     const r = (ScoreReader.at(spot.map, spot.mi, spot.k, spotOff()) || [])[spot.emph];
@@ -6580,6 +7265,14 @@
     ch.now.forEach((n, i) => playPianoNote(obj(n), i * roll, duration, lv(n, 1)));
     const t0 = Math.max(0, ch.now.length - 1) * roll + SPOT_REST_DELAY;
     ch.later.forEach((n, i) => playPianoNote(obj(n), t0 + i * roll, duration, lv(n, SPOT_REST_LEVEL)));
+    // v2.49: with a part brought out, its own note again by itself after the chord
+    if (mine) {
+      const own = ch.now.concat(ch.later).filter(n => mine.has(n.midi));
+      const tOwn = (ch.later.length ? t0 + (ch.later.length - 1) * roll : Math.max(0, ch.now.length - 1) * roll) + duration + OWN_NOTE_GAP;
+      own.forEach((n, i) => playPianoNote(obj(n), tOwn + i * roll, Math.max(duration, OWN_NOTE_MIN), 1));
+      noteSoundUntil(tOwn + own.length * roll + Math.max(duration, OWN_NOTE_MIN) + 0.3);
+      console.log('*** starting chord, then ' + own.map(n => n.name).join(' '));
+    }
   }
 
   // ---- v2.27: any beat ----
@@ -6660,30 +7353,117 @@
     spot.emph = i;
     spot.emphByFile[spot.file] = i;
     renderEmphTabs();
+    setPassageButtons();   // v2.49: the sub-lines name the part
+  }
+
+  // ---- v2.49: My part, and how the brought-out part plays ----
+  // My part: a voice kept on this device (S, A, T, B, Bar, D: the part's
+  // short name without its number). Every score then opens with that part
+  // brought out; a choice made by hand for a score lasts the session.
+  // Mix (session): 'loud' = it over the others (as before), 'only' = it
+  // alone, 'off' = the others without it (sing it yourself).
+  const MY_PART_KEY = 'setlistMyPart';
+  const PART_MIXES = ['loud', 'only', 'off'];
+  const partBase = label => partShort(label).replace(/\d+$/, '');
+  function myPart() { const v = safeGetItem(MY_PART_KEY) || ''; return /^[A-Za-z]{1,3}$/.test(v) ? v : ''; }
+  function myPartIndex(labels) {
+    const mine = myPart();
+    return mine ? labels.findIndex(l => partBase(l) === mine) : -1;
+  }
+  function toggleMyPart() {
+    if (!spot.map || spot.emph < 0) return;
+    const base = partBase(spot.map.parts[spot.emph]);
+    if (myPart() === base) {
+      try { localStorage.removeItem(MY_PART_KEY); } catch (err) { /* no storage */ }
+      console.log('*** my part: none');
+    } else {
+      safeSetItem(MY_PART_KEY, base);
+      const here = spot.emph;
+      spot.emphByFile = {};            // other songs follow the new part
+      spot.emphByFile[spot.file] = here;
+      console.log('*** my part: ' + base);
+    }
+    renderEmphTabs();
+  }
+  function setPartMix(mix) {
+    if (!PART_MIXES.includes(mix)) return;
+    passage.mix = mix;
+    console.log('*** part mix ' + mix);
+    renderEmphTabs();
+    replayFromHere();
+  }
+  // What Play from here does with part p: its level, 0 = left out.
+  function partLevel(p) {
+    if (spot.emph < 0) return PASSAGE_ALL;
+    if (passage.mix === 'only') return p === spot.emph ? PASSAGE_EMPH : 0;
+    if (passage.mix === 'off') return p === spot.emph ? 0 : PASSAGE_ALL;
+    return p === spot.emph ? PASSAGE_EMPH : PASSAGE_SOFT;
+  }
+  // A change while Play from here plays: carry on from the beat it's on
+  // (a pause and resume, as the speed buttons do); else just the labels.
+  function replayFromHere() {
+    if (passage.running && spot.map) {
+      const toEnd = passage.toEnd;
+      pausePassage();
+      if (pausedHere()) togglePassage(toEnd);
+      return;
+    }
+    renderPassageInfo();
+  }
+  function emphChipTap(i) {
+    setEmph(i);
+    replayFromHere();
+  }
+  function renderPartMix() {
+    const row = document.getElementById('passageMix');
+    if (!row || !spot.map) return;
+    row.hidden = spot.emph < 0;
+    if (row.hidden) return;
+    const short = partShorts(spot.map.parts)[spot.emph], label = spot.map.parts[spot.emph];
+    [['mixLoud', 'loud'], ['mixOnly', 'only'], ['mixOff', 'off']].forEach(([id, mix]) => {
+      const b = document.getElementById(id);
+      b.textContent = short + ' ' + mix;
+      b.classList.toggle('is-on', passage.mix === mix);
+      b.setAttribute('aria-pressed', passage.mix === mix ? 'true' : 'false');
+      b.setAttribute('aria-label', label + (mix === 'loud' ? ' loud, the others soft' : mix === 'only' ? ' alone' : ' left out'));
+    });
+    const mineHere = myPart() === partBase(label);
+    const mb = document.getElementById('myPartBtn');
+    mb.innerHTML = (mineHere ? '&#9733;' : '&#9734;') + ' My part';
+    mb.classList.toggle('is-on', mineHere);
+    mb.setAttribute('aria-pressed', mineHere ? 'true' : 'false');
   }
   function renderEmphTabs() {
     const box = document.getElementById('emphTabs');
     if (!box || !spot.map) return;
     const labels = spot.map.parts;
     const shorts = partShorts(labels);
+    const mineAt = myPartIndex(labels);   // v2.49
     box.innerHTML = '';
     [-1].concat(labels.map((_, i) => i)).forEach(i => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'emph-btn' + (spot.emph === i ? ' is-on' : '');
       b.textContent = i < 0 ? 'All' : shorts[i];
+      if (i >= 0 && i === mineAt) {   // v2.49: ★ on My part
+        const st = document.createElement('span');
+        st.className = 'emph-star';
+        st.textContent = '\u2605';
+        b.appendChild(st);
+      }
       if (i >= 0) b.style.setProperty('--pc', partColour(labels[i], i));   // v2.37
       b.title = i < 0 ? 'All parts alike' : labels[i];
       b.setAttribute('aria-pressed', spot.emph === i ? 'true' : 'false');
       b.dataset.part = String(i);
-      b.onclick = () => setEmph(i);
+      b.onclick = () => emphChipTap(i);   // v2.49: a change while it plays carries on from that beat
       box.appendChild(b);
     });
+    renderPartMix();   // v2.49
   }
 
   // ---- v2.27: ▶ Play passage ----
-  // Plays from one bar before the chosen spot (the lead-in; the same beat a
-  // bar earlier when a later beat is chosen) for PASSAGE bars, following the
+  // Plays from the chosen spot (v2.48: or the Lead-in menu's beats or bar
+  // before it; until 2.47 always the same beat a bar earlier) for PASSAGE bars, following the
   // sung order (repeats taken). Tempo: the metronome's BPM for this song
   // (− + change it), counted in the score's beat unit (Laudate: half notes),
   // with the score's own tempo changes kept in proportion; a song with no
@@ -6704,7 +7484,18 @@
   // (follow stays true exactly when mode is 'phrase').
   // v2.41: speed is Play from here's tempo in percent (50–150), kept per device.
   const PASSAGE_SPEED_KEY = 'setlistPassageSpeed';
-  const passage = { speed: clampSpeed(safeGetItem(PASSAGE_SPEED_KEY)), bars: 2, running: false, timers: [], seq: 0, follow: false, frame: null, toEnd: false, paused: null, run: null, basePos: 0, mode: 'bars' };
+  // v2.48: leadIn = how far before the point Play from here starts: '0' (none,
+  // the default), '1' or '2' beats, or 'bar' (the 2.27–2.47 lead-in). DFF:
+  // starting a bar early after the Starting chord was confusing. Per device.
+  const LEAD_IN_KEY = 'setlistLeadIn';
+  const COUNT_IN_KEY = 'setlistCountIn';   // v2.49
+  const LEAD_INS = ['0', '1', '2', 'bar'];
+  const clampLeadIn = v => LEAD_INS.includes(String(v)) ? String(v) : '0';
+  const passage = { speed: clampSpeed(safeGetItem(PASSAGE_SPEED_KEY)), leadIn: clampLeadIn(safeGetItem(LEAD_IN_KEY)), bars: 2, running: false, timers: [], seq: 0, follow: false, frame: null, toEnd: false, paused: null, run: null, basePos: 0, mode: 'bars',
+    // v2.49: mix = how the brought-out part plays (session); loop = play it again until stopped
+    // (session); countIn = a bar of clicks first (per device); loopFrom = where a looping run
+    // began { pos, beat, toEnd }; loopN = times round so far
+    mix: 'loud', loop: false, countIn: safeGetItem(COUNT_IN_KEY) === '1', loopFrom: null, loopN: 0 };
 
   function showPassageBars() {
     document.getElementById('passageBarsVal').textContent = String(passage.bars);
@@ -6753,11 +7544,19 @@
     let here = null;
     tempos.forEach(([j, q]) => { if (j <= mi) here = q; });
     const first = tempos.length ? tempos[0][1] : null;
-    const unit = map.beatUnit || 1;
+    const unit = passageUnit();   // v2.52: the song's beat note, else the score's
     const k = passage.speed / 100;   // v2.41: Playback speed (v2.44: − / + buttons)
     if (sessionBpm != null) return { qpm: k * sessionBpm * unit * (first ? (here || first) / first : 1), bpm: sessionBpm, from: 'song' };
     if (first) return { qpm: k * (here || first), bpm: Math.round((here || first) / unit), from: 'score' };
     return { qpm: k * 80 * unit, bpm: 80, from: 'default' };
+  }
+
+  // v2.52: the beat the song's BPM counts, in quarter notes: the beat note
+  // in the setlist ("96/8" → 0.5) if it names one, else the score's.
+  function passageUnit() {
+    const song = currentSong();
+    if (song && song.beat && BEAT_QUARTERS[song.beat]) return BEAT_QUARTERS[song.beat];
+    return (spot.map && spot.map.beatUnit) || 1;
   }
 
   // v2.41: Playback speed. 50–150 in steps of 5; anything else → 100.
@@ -6803,7 +7602,45 @@
   }
 
   function unitName(q) {
-    return q === 2 ? 'half note' : q === 3 ? 'dotted half' : q === 1.5 ? 'dotted quarter' : q === 0.5 ? 'eighth' : q === 4 ? 'whole note' : 'quarter note';
+    return q === 2 ? 'half note' : q === 3 ? 'dotted half' : q === 1.5 ? 'dotted quarter' : q === 0.5 ? 'eighth' : q === 0.75 ? 'dotted eighth' : q === 4 ? 'whole note' : 'quarter note';   // v2.54: dotted eighth
+  }
+
+  // v2.48: Lead-in menu. A change while Play from here plays takes effect
+  // on the next start (it can't move a start that has already happened).
+  function setLeadIn(v) {
+    passage.leadIn = clampLeadIn(v);
+    safeSetItem(LEAD_IN_KEY, passage.leadIn);
+    console.log('*** lead-in ' + passage.leadIn);
+    renderLeadIn();
+    renderPassageInfo();
+  }
+
+  function renderLeadIn() {
+    const sel = document.getElementById('leadInSel');
+    if (sel && sel.value !== passage.leadIn) sel.value = passage.leadIn;
+  }
+
+  // v2.48: where a run starts, { p, off }: the spot itself, or stepped back
+  // through the sung order by the Lead-in. A beat is the felt beat of the
+  // bar it falls in (feltBeat: a dotted quarter in 6/8, a half in 2/2), so
+  // "1 beat" is one beat a singer would count; a bar is the same beat a bar
+  // earlier, as before. The first bar
+  // of the song has nothing before it, so it stops there.
+  function leadStart() {
+    const ms = spot.map.measures, ord = spot.order, EPS = ScoreReader.EPS;
+    let p = spot.pos, off = spotOff();
+    const how = passage.leadIn;
+    if (how === 'bar') return p > 0 ? { p: p - 1, off: Math.min(off, ms[ord[p - 1].mi].len) } : { p, off };
+    for (let i = 0; i < Number(how); i++) {
+      if (off <= EPS) {
+        if (p === 0) break;
+        p--;
+        off = ms[ord[p].mi].len;
+      }
+      const bl = feltBeat(ms[ord[p].mi]);
+      off = Math.max(0, (Math.ceil(off / bl - EPS) - 1) * bl);
+    }
+    return { p, off };
   }
 
   // The stretch of the sung order to play: [{ p, mi, s0, s1 }] in score
@@ -6814,22 +7651,23 @@
     const ms = spot.map.measures, ord = spot.order, EPS = ScoreReader.EPS;
     const off = spotOff();
     const endOff = r ? r.endOff : off;
-    const lead = !r && spot.pos > 0;
-    const first = lead ? spot.pos - 1 : spot.pos;
+    const st = r ? { p: spot.pos, off } : leadStart();   // v2.48: the Lead-in menu
+    const lead = st.p < spot.pos || st.off < off - EPS;
+    const first = st.p, firstOff = st.off;
     const bars = passage.toEnd || (!r && !passage.running && passage.mode === 'end') ? ord.length : passage.bars;   // v2.31; v2.37 How far › To end
     const last = r ? r.last : Math.min(ord.length - 1, spot.pos + bars - 1);
     const segs = [];
     for (let p = first; p <= last + 1 && p < ord.length; p++) {
       const m = ms[ord[p].mi];
       let s0 = m.t, s1 = m.t + m.len;
-      if (p === first) s0 = m.t + Math.min(off, m.len);
+      if (p === first) s0 = m.t + Math.min(firstOff, m.len);
       if (p === last + 1) {
         if (!endOff) break;
         s1 = m.t + Math.min(endOff, m.len);   // a later beat: end on that beat too
       }
       if (s1 - s0 > EPS) segs.push({ p, mi: ord[p].mi, s0, s1 });
     }
-    return { segs, lead, first, last, endOff };
+    return { segs, lead, first, firstOff, last, endOff };
   }
 
   // Tied notes join up (a held note sounds once, for its whole length).
@@ -6855,7 +7693,7 @@
     const { segs, last, endOff } = passageSegments(r);
     const notes = passageNotes(map);
     const events = [], marks = [], frames = [];
-    const level = p => spot.emph < 0 ? PASSAGE_ALL : (p === spot.emph ? PASSAGE_EMPH : PASSAGE_SOFT);
+    const level = partLevel;   // v2.49: loud / only / off
     let clock = 0;
     for (let i = 0; i < segs.length;) {
       // A run: segments that follow on in the score (a repeat jump starts a new one)
@@ -6878,7 +7716,9 @@
         if (e <= r0 + EPS || n.t >= r1 - EPS) return;
         if (n.t < r0 - EPS && i > 0) return;   // held over a repeat jump: not struck again
         const a = Math.max(n.t, r0), b = Math.min(e, r1);
-        events.push({ name: n.name, part: n.p, level: level(n.p), at: playAt(a), dur: playAt(b) - playAt(a) });
+        const lv = level(n.p);
+        if (lv <= 0) return;   // v2.49: a part left out
+        events.push({ name: n.name, part: n.p, level: lv, at: playAt(a), dur: playAt(b) - playAt(a) });
       });
       run.forEach(g => marks.push({ at: playAt(g.s0), n: ms[g.mi].n, lead: g.p < spot.pos }));
       // v2.29: a frame per beat (the time signature's beat, as the beat stepper counts)
@@ -6907,12 +7747,14 @@
     }
     renderPhraseSuggest();   // v2.29 (may set Bars first)
     const ms = spot.map.measures, ord = spot.order;
-    const { lead, first, last } = passageSegments();
+    const { lead, first, firstOff, last } = passageSegments();
     const t = passageTempo(spot.mi);
     const beat = spot.beat > 1 ? ' beat ' + spot.beat : '';
-    const from = 'm. ' + ms[ord[first].mi].n + beat + (lead ? ' (lead-in)' : '');
+    const fb = 1 + Math.round(firstOff * ms[ord[first].mi].beatType / 4);   // v2.48: the beat the run starts on
+    const from = 'm. ' + ms[ord[first].mi].n + (fb > 1 ? ' beat ' + fb : '') + (lead ? ' (lead-in)' : '');
     const to = spot.beat > 1 && ord[last + 1] ? 'm. ' + ms[ord[last + 1].mi].n + beat : 'end of m. ' + ms[ord[last].mi].n;
-    const unit = spot.map.beatUnit && spot.map.beatUnit !== 1 ? ', ' + unitName(spot.map.beatUnit) + ' beats' : '';
+    const pu = passageUnit();   // v2.52
+    const unit = pu !== 1 ? ', ' + unitName(pu) + ' beats' : '';
     let tempo = t.from === 'song' ? `${t.bpm} BPM${unit}` : t.from === 'score' ? `${t.bpm} BPM${unit} (score)` : '80 BPM';
     if (passage.speed !== 100) tempo += ` at ${passage.speed}% (${Math.round(t.bpm * passage.speed / 100)})`;   // v2.41
     renderPassageSpeed();
@@ -6925,7 +7767,85 @@
       note = s ? ' · phrase: ' + (s.kind === 'held' ? 'held chord' : s.kind === 'repeat' ? 'before the repeat' : 'before the spot at m. ' + ms[s.mi].n)
         : ' · no phrase end within ' + PHRASE_MAX_BARS + ' bars here';
     }
-    el.textContent = `${from} to ${toTxt}${note} · ${tempo}`;
+    el.textContent = `${from} to ${toTxt}${note} · ${tempo}${practiceText()}`;
+  }
+
+  // v2.49: what's switched on, for the info line: " · Alto off · count-in · loop"
+  function practiceText() {
+    let t = '';
+    if (spot.map && spot.emph >= 0 && passage.mix !== 'loud') t += ' · ' + spot.map.parts[spot.emph] + (passage.mix === 'only' ? ' only' : ' off');
+    if (passage.countIn) t += ' · count-in';
+    if (passage.loop) t += ' · loop';
+    return t;
+  }
+
+  // ---- v2.49: Loop and Count-in ----
+  function toggleLoop() {
+    passage.loop = !passage.loop;
+    console.log('*** loop ' + (passage.loop ? 'on' : 'off'));
+    renderPractice();
+    if (!passage.running) renderPassageInfo();   // while it plays: this time round is the last
+  }
+  function toggleCountIn() {
+    passage.countIn = !passage.countIn;
+    safeSetItem(COUNT_IN_KEY, passage.countIn ? '1' : '0');
+    console.log('*** count-in ' + (passage.countIn ? 'on' : 'off'));
+    renderPractice();
+    if (!passage.running) renderPassageInfo();
+  }
+  function renderPractice() {
+    [['loopBtn', passage.loop], ['countInBtn', passage.countIn]].forEach(([id, on]) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  // The bar's written length in quarters (a pickup bar holds less).
+  function nominalBar(m) { return m.beats * 4 / m.beatType; }
+
+  // The count-in before a run that starts at place p, offset off: one bar
+  // of felt beats (dotted quarters in 6/8, halves in cut time) on the bar's
+  // own beat grid, ending where the music starts; the downbeat is accented.
+  // { dur (seconds), clicks: [{ at, accent, n }] } (n = the beat's number).
+  function countInPlan(p, off) {
+    const ms = spot.map.measures, EPS = ScoreReader.EPS;
+    const m = ms[spot.order[p].mi];
+    const bl = feltBeat(m), bar = Math.max(bl, nominalBar(m));
+    const per = Math.max(1, Math.round(bar / bl));
+    const pos = off + Math.max(0, bar - m.len);   // a pickup's notes sit at the end of its bar
+    const spq = 60 / passageTempo(spot.order[p].mi).qpm;
+    const top = Math.ceil(pos / bl - EPS);        // the first beat at or after the start
+    const clicks = [];
+    for (let j = per; j >= 1; j--) {
+      const g = top - j;                          // beat index, may be in the bar before
+      const n = ((g % per) + per) % per;
+      clicks.push({ at: (g - (top - per)) * bl * spq, accent: n === 0, n: n + 1 });
+    }
+    return { dur: (pos - (top - per) * bl) * spq, clicks };
+  }
+
+  // The gap before a loop goes round again when there's no count-in: a bar's rest.
+  function loopGap(p) {
+    const m = spot.map.measures[spot.order[p].mi];
+    return Math.min(4, nominalBar(m) * 60 / passageTempo(spot.order[p].mi).qpm);
+  }
+
+  // A click at an exact time (the metronome's click; higher on the downbeat).
+  function clickAt(when, accent) {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(accent ? 1500 : 1000, when);
+    gain.gain.setValueAtTime(0.0001, Math.max(0, when - 0.005));
+    gain.gain.setValueAtTime(accent ? 0.3 : 0.22, when);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
+    osc.connect(gain);
+    gain.connect(outputNode());
+    osc.start(when);
+    osc.stop(when + 0.06);
+    activeSources.push({ source: osc, gain });   // so any Stop silences it
   }
 
   // v2.33 (from Harmonizer's play window): the button that started it is
@@ -6948,10 +7868,11 @@
     b.classList.toggle('is-resume', pz);
     b.innerHTML = run ? '&#10074;&#10074; Pause'
       : pz ? '&#9654; Resume<span class="bl-sub">' + (passage.paused.toEnd ? 'to the end' : 'where it was going') + '</span>'
-      : '&#9654; Play from here<span class="bl-sub">' + (where ? where + ' · ' : '') + far + '</span>';
+      : '&#9654; Play from here<span class="bl-sub">' + (where ? where + ' · ' : '') + far + (passage.loop ? ' · loop' : '') + '</span>';
     st.classList.toggle('is-running', run);
     st.innerHTML = run ? '&#9632; Stop'
-      : '&#9654; Starting chord<span class="bl-sub">' + where + (tt ? ' · <span class="spot-play-time">' + tt + '</span>' : '') + '</span>';
+      : '&#9654; Starting chord<span class="bl-sub">' + where + (tt ? ' · <span class="spot-play-time">' + tt + '</span>' : '') +
+        (spot.map && emphMidis() ? ' · then ' + esc(partShorts(spot.map.parts)[spot.emph]) : '') + '</span>';   // v2.49
     // How far
     const mode = passage.mode;
     document.getElementById('howPhrase').classList.toggle('is-on', mode === 'phrase');
@@ -6989,13 +7910,13 @@
   // Pause: stop at the beat playing now, move the spot there (so the staff,
   // the part lines and ▶ Play show it), and remember where the run was going.
   function pausePassage() {
-    const f = passage.frame, run = passage.run, toEnd = passage.toEnd;
+    const f = passage.frame, run = passage.run, toEnd = passage.toEnd, loopFrom = passage.loopFrom;
     stopAudio();
     if (!f || !run || !spot.map) return;
     const m = spot.map.measures[f.mi];
     setSpotPos(f.p);
     spot.beat = Math.max(1, Math.min(beatsIn(m), 1 + Math.floor((f.b0 - m.t) * m.beatType / 4 + 1e-6)));
-    passage.paused = { key: pauseKey(), last: run.last, endOff: run.endOff, toEnd };
+    passage.paused = { key: pauseKey(), last: run.last, endOff: run.endOff, toEnd, loopFrom: loopFrom };   // v2.49: loopFrom
     console.log('*** passage paused at m. ' + m.n + ' beat ' + spot.beat);
     renderSpot();
   }
@@ -7030,12 +7951,25 @@
     if (!spot.map) return;
     passage.toEnd = toEnd;
     const plan = passagePlan(resume);
-    if (!plan.events.length) { passage.toEnd = false; document.getElementById('passageInfo').textContent = 'Nobody sings there.'; return; }
+    if (!plan.events.length) { passage.toEnd = false; document.getElementById('passageInfo').textContent = spot.emph >= 0 && passage.mix === 'only' ? spot.map.parts[spot.emph] + ' doesn\u2019t sing there.' : 'Nobody sings there.'; return; }
     const seq = ++passage.seq;
     await preloadNoteRoots([...new Set(plan.events.map(e => e.name))]);
     if (seq !== passage.seq || !audioCtx) { if (seq === passage.seq) passage.toEnd = false; return; }
-    const lead = 0.12 + audioLead();
-    const t0 = audioCtx.currentTime + lead;
+    // v2.49: where a loop goes back to (a Resume keeps the run's own start)
+    passage.loopFrom = resume ? (resume.loopFrom || null) : { pos: spot.pos, beat: spot.beat, toEnd };
+    passage.loopN = 0;
+    const seg = resume ? null : passageSegments();
+    const pre = seg && passage.countIn ? countInPlan(seg.first, seg.firstOff) : null;   // no count-in on a Resume
+    runPassage(plan, seq, toEnd, pre);
+  }
+
+  // v2.49 (was the second half of togglePassage): schedule one time through.
+  // pre = { dur, clicks } to play first: a count-in, or a loop's bar of rest.
+  function runPassage(plan, seq, toEnd, pre) {
+    const tA = audioCtx.currentTime + 0.12 + audioLead();
+    const preDur = pre ? pre.dur : 0;
+    const lead = 0.12 + audioLead() + preDur;
+    const t0 = tA + preDur;
     // v2.31: feed the notes a few seconds ahead (a whole song can be thousands)
     const evs = plan.events.slice().sort((a, b) => a.at - b.at);
     let next = 0;
@@ -7057,20 +7991,53 @@
     setPassageButtons();
     const info = document.getElementById('passageInfo');
     const endN = plan.marks.length ? plan.marks[plan.marks.length - 1].n : null;
-    const tail = toEnd && endN != null ? ' · to the end (m. ' + endN + ')' : '';
+    const tail = (toEnd && endN != null ? ' · to the end (m. ' + endN + ')' : '') + (passage.loopN ? ' · loop, time ' + (passage.loopN + 1) : '');
+    // v2.49: the count-in's clicks, counted in the info line
+    if (pre && pre.clicks.length) {
+      pre.clicks.forEach(c => {
+        clickAt(tA + c.at, c.accent);
+        passage.timers.push(setTimeout(() => { info.textContent = 'Count-in · ' + c.n; }, (0.12 + audioLead() + c.at) * 1000));
+      });
+      info.textContent = 'Count-in…';
+    } else if (preDur) {
+      info.textContent = 'Again in a bar…';
+    }
     plan.marks.forEach(mk => passage.timers.push(setTimeout(() => {
       info.textContent = '♪ m. ' + mk.n + (mk.lead ? ' (lead-in)' : '') + tail;
     }, (lead + mk.at) * 1000)));
     // v2.29: the staff shows the measure playing, the beat's notes lit
     const box = document.getElementById('spotStaff');
-    if (staffView === 'chord') {   // v2.33: the bar view keeps its size by itself
+    if (staffView === 'chord' && !box.classList.contains('is-passage')) {   // v2.33: the bar view keeps its size by itself
       box.style.height = box.offsetHeight + 'px';
       box.classList.add('is-passage');
     }
     if (plan.frames.length) showPassageFrame(plan.frames[0]);
     plan.frames.forEach(f => passage.timers.push(setTimeout(() => showPassageFrame(f), (lead + f.at) * 1000)));
-    passage.timers.push(setTimeout(endPassage, (lead + plan.total + 0.1) * 1000));
-    console.log('*** passage' + (toEnd ? ' to end' : '') + ': ' + plan.events.length + ' notes, ' + plan.total.toFixed(2) + ' s');
+    passage.timers.push(setTimeout(() => passageDone(seq), (lead + plan.total + 0.1) * 1000));
+    console.log('*** passage' + (toEnd ? ' to end' : '') + ': ' + plan.events.length + ' notes, ' + plan.total.toFixed(2) + ' s' +
+      (pre && pre.clicks.length ? ', count-in ' + pre.clicks.length : '') + (passage.loopN ? ', loop ' + (passage.loopN + 1) : ''));
+  }
+
+  // v2.49: the run reached its end. Loop on: go round again from where the
+  // loop began (after the count-in, or a bar's rest); else it's over.
+  function passageDone(seq) {
+    if (seq !== passage.seq || !passage.running) return;
+    const lf = passage.loopFrom;
+    if (!passage.loop || !lf || !spot.map || !audioCtx) { endPassage(); return; }
+    passage.timers.forEach(clearTimeout);
+    passage.timers = [];
+    if (spot.pos !== lf.pos || spot.beat !== lf.beat) {   // a Resume had moved the spot
+      setSpotPos(lf.pos);
+      spot.beat = lf.beat;
+      renderSpot();
+    }
+    passage.toEnd = lf.toEnd;
+    const plan = passagePlan(null);
+    if (!plan.events.length) { endPassage(); return; }
+    const seg = passageSegments();
+    const pre = passage.countIn ? countInPlan(seg.first, seg.firstOff) : { dur: loopGap(seg.first), clicks: [] };
+    passage.loopN++;
+    runPassage(plan, seq, lf.toEnd, pre);
   }
 
   function endPassage() {
@@ -7081,6 +8048,7 @@
     passage.frame = null;
     passage.toEnd = false;   // v2.31
     passage.run = null;      // v2.33
+    passage.loopFrom = null; passage.loopN = 0;   // v2.49
     setPassageButtons();
     const box = document.getElementById('spotStaff');   // v2.29: back to the spot's chord
     box.classList.remove('is-passage');
@@ -8223,6 +9191,7 @@
       holdRepeat('passageLess', -1); holdRepeat('passageMore', 1);   // v2.31
       document.getElementById('spotStaff').addEventListener('click', onStaffTap);   // v2.33
       document.getElementById('pointStrip').addEventListener('click', onPointTap);   // v2.34
+      document.getElementById('handStrip').addEventListener('click', HandPoints.tap);   // v2.50
       screenAwake.start();
       updateSoundStatus();
       updateScoreChangeBanner();   // v2.22: left over from an earlier visit

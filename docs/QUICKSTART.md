@@ -19,7 +19,7 @@ The Home Screen app keeps its own storage, apart from Safari. To move a setlist 
 The concert screen: pick the song, tap a pitch or Play Chord, and keep the tempo.
 
 - **Setlist** picks the concert; **Select Song** and ← → step through the running order.
-- Each starting pitch is a button. **▶ Play Chord** rolls them from the bottom up; **Stop** ends the sound. **Note Duration** and **Roll Speed** set how long and how spread out.
+- Each starting pitch is a button. **▶ Play Chord** rolls them in the order you typed them (low to high, or one part's entrance first); **Stop** ends the sound. **Note Duration** and **Roll Speed** set how long and how spread out.
 - **Metronome**: Visual (a flashing bar) or Sound, with big − and + for changing the tempo on the spot. The bar itself is Start/Stop.
 - **Just for Me** plays everything about 20 dB quieter, for checking a pitch with the device at your ear.
 - **🔒 Lock** hides everything a stray tap could change and adds a big **Next** button. Press and hold the lock bar for a second to unlock.
@@ -35,7 +35,9 @@ Setlist comes with Indivisi's concert lists as examples. To make your own, tap *
 
 `Title | Key | Starting pitches | BPM | Ending chord | Notes`
 
-`Silent Night | C | C3, D4, E4, G4 | 48 | C3, C4, E4, G4 | breathe after "night"`
+A tempo can say which note gets the beat: `96/8` is eighth = 96, `60/2` half = 60, `110/4` quarter = 110, and a dot makes the beat dotted: `40/4.` is dotted quarter = 40 (for 6/8, 9/8 or 12/8). The metronome clicks that many a minute and shows the beat note under the number, and Play from here uses it (it wins over the score's own).
+
+`Silent Night | C | C3, D4, E4, G4 | 96/8 | C3, C4, E4, G4 | breathe after "night"`
 
 - **⇧ Share** sends the list as a link plus the text. Opening the link offers to add it. In the Home Screen app, paste the link into Paste/Copy Text and tap Apply.
 
@@ -75,9 +77,9 @@ From the score: point cards on top, the bar on the staff, then Bring out and the
 - **Points**: a card for each likely starting place (rehearsal letters, fermatas, breaths, entries, key and tempo changes…), each with its bar, the reason and the chord. The song's End chord is the last card. Tap one to go there.
 - The **staff** shows 1 bar, 2 bars, or just the chord (**Staff shows**, top right), with the words under it and the current beat lit. Tap a beat to start there, or a note to hear its part.
 - Pick any bar and beat with − and +, or type the bar number.
-- **Bring out** All, S, A, T or B: that part plays full, the others soft.
-- **▶ Starting chord** plays everyone's note at this place. **▶ Play from here** plays from a bar before it, at the song's tempo. Tap it again to pause, again to resume.
-- **How far**: to the end of the phrase, a number of bars, or to the end. **Playback speed** runs from 50% to 150%.
+- **Bring out** All, S, A, T or B: that part plays full, the others soft. With a part brought out, a row under it chooses **loud** (over the others), **only** (alone) or **off** (the others without it, for singing against), and **☆ My part** makes that part the one this device brings out in every song.
+- **▶ Starting chord** plays everyone's note at this place; with a part brought out, that part's note follows by itself. **▶ Play from here** plays from that place at the song's tempo. Tap it again to pause, again to resume. To hear a little of what comes before, choose a **Lead-in** of 1 beat, 2 beats or 1 bar from the menu at the top right (it starts with No lead-in).
+- **How far**: to the end of the phrase, a number of bars, or to the end. **Playback speed** runs from 50% to 150%. Under **Practice**, **Loop** plays it again and again until you stop it, and **Count-in** clicks one bar first.
 
 ## 7. Points: choosing and editing
 
@@ -87,6 +89,7 @@ Point kinds (with this song's counts) and Edit points, on the director's device.
 
 - **Point kinds** is one checklist for every song: start of the song, rehearsal letters, double bars, repeats, key, meter and tempo changes, a tempo, after a fermata, everyone breathes or rests, paired entries, a part comes in, new sentence, new line of text. Turn a kind off and those cards go from every song.
 - **✎ Edit points** changes one song. ✕ on a card hides it (with Undo, and a Hidden list to bring it back). To add your own, go to the bar and beat, type a label, and tap **+ Point at m. N, beat B**.
+- **A song with no score** gets a **♫ Points** box in Rehearsal Mode instead, with a **Start** card (the song's starting pitches) and an **End** card (its End chord). Tap **✎ Edit points** to add your own between them: a label (“B”, “Verse 2”), a bar number if you like, and the pitches. Type the pitches (F3, Ab3, C4, F4) or tap them on the keyboard below; tap a key again to take its note out. Tap a point to change it, ✕ to delete it (with Undo). Tap a card, then **Starting chord**, to hear it.
 - Your choices go to the server and reach your singers the next time their Setlist starts. A singer can choose their own point kinds on their own device.
 
 ## 8. Good to know
