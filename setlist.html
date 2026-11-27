@@ -1167,17 +1167,6 @@
       /* Sound, Tuner and Just for Me: Just for Me drops to its own line */
       .tools-row { flex-wrap: wrap; row-gap: 8px; }
     }
-    /* v2.27: end chord check (Rehearsal Mode) */
-    .btn-endcheck { width: 100%; margin-top: 10px; border-color: var(--purple); color: #e9d5ff; }
-    .btn-endcheck:disabled { opacity: 0.5; cursor: default; }
-    .endcheck-main { text-align: center; font-size: 1.7rem; font-weight: 700; line-height: 1.2; min-height: 2.1rem; color: #fbbf24; }
-    .endcheck-main.in-tune { color: #4ade80; }
-    .endcheck-main.unclear { color: var(--muted); font-size: 1.2rem; }
-    .endcheck-notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 8px; font-size: 0.95rem; }
-    .endcheck-note b { font-weight: 700; }
-    .endcheck-note.not-heard { color: var(--muted); }
-    .endcheck-close { display: flex; justify-content: center; margin-top: 8px; }
-    .endcheck-close button { padding: 8px 18px; font-size: 0.9rem; }
     /* v2.27: concert lock. Only the songs, the pitches, Play, Stop, a big
        Next, the metronome, Sound and Just for Me stay; hold the bar to unlock. */
     .btn-lock { color: #fbbf24; }
@@ -1207,7 +1196,7 @@
 <body>
 
 <div class="container">
-  <h2>Setlist Pitch Pipe<span class="version-tag">v2.54</span><span id="offlineTag" class="offline-tag" hidden title="Cached on this device; works with no connection">&#10003; offline ready</span><span id="awakeTag" class="awake-tag" hidden title="The screen won't dim or lock while Setlist is open">&#9728; awake</span><button type="button" id="updateLink" class="update-link" hidden title="A newer version is downloaded. Tap to switch to it.">update ready &#8635;</button></h2>
+  <h2>Setlist Pitch Pipe<span class="version-tag">v2.67</span><span id="offlineTag" class="offline-tag" hidden title="Cached on this device; works with no connection">&#10003; offline ready</span><span id="awakeTag" class="awake-tag" hidden title="The screen won't dim or lock while Setlist is open">&#9728; awake</span><button type="button" id="updateLink" class="update-link" hidden title="A newer version is downloaded. Tap to switch to it.">update ready &#8635;</button></h2>
 
 
   <div id="performView">
@@ -1271,14 +1260,6 @@
     <div class="tuner-scale" aria-hidden="true"><span>&minus;50&cent; flat</span><span>in tune</span><span>sharp +50&cent;</span></div>
     <div id="tunerMsg" class="tuner-msg"></div>
   </div>
-  <!-- v2.27: how close the choir's final chord is to the End chord -->
-  <button type="button" id="endCheckBtn" class="btn-tool btn-endcheck" onclick="startEndCheck()" hidden>&#127919; Check the end chord</button>
-  <div id="endCheckPanel" class="tuner-panel" hidden>
-    <div id="endCheckMain" class="endcheck-main"></div>
-    <div id="endCheckNotes" class="endcheck-notes"></div>
-    <div id="endCheckMsg" class="tuner-msg" aria-live="polite"></div>
-    <div class="endcheck-close"><button type="button" class="btn-cancel" onclick="closeEndCheck()">Close</button></div>
-  </div>
 
   <hr class="lock-hide" style="border-color: #334155; margin: 20px 0;">
 
@@ -1296,13 +1277,13 @@
       <label class="pair-label" title="Roll Speed: time between notes">Roll Speed <span class="pair-hint">between notes</span></label>
       <div class="stepper-row stepper-compact">
         <button type="button" class="btn-stepper" onclick="adjustRollSpeed(-0.05)" aria-label="Decrease roll speed">&minus;</button>
-        <div class="stepper-value" id="rollSpeedVal">0.40s</div>
+        <div class="stepper-value" id="rollSpeedVal">0.45s</div>
         <button type="button" class="btn-stepper" onclick="adjustRollSpeed(0.05)" aria-label="Increase roll speed">+</button>
       </div>
     </div>
   </div>
   <input type="hidden" id="durationSlider" value="3.0">
-  <input type="hidden" id="rollSpeedSlider" value="0.40">
+  <input type="hidden" id="rollSpeedSlider" value="0.45">  <!-- v2.66: DFF's default 0.45 -->
 
   <div id="metronomeSection" class="metronome-section" style="display:none;">
     <hr style="border-color: #334155; margin: 20px 0;">
@@ -1569,10 +1550,9 @@
   // part lines are gone, a note tapped on the bar view does this), and
   // ▶ Play passage plays a few bars (Bars − +, 2 to start) from one bar
   // before the chosen spot, at the song's tempo (the metronome's − + change
-  // it), with one part brought out and the others soft (Bring out). In
-  // Rehearsal Mode, 🎯 Check the end chord listens for 3 s and says how far
-  // the choir's final chord is from the song's End chord, overall and note
-  // by note. 🔒 Lock (concert lock) hides everything a stray tap could
+  // it), with one part brought out and the others soft (Bring out). (v2.66:
+  // the 2.27 end chord check is gone; DFF didn't use it, and it took a
+  // line.) 🔒 Lock (concert lock) hides everything a stray tap could
   // change and adds a big Next; press and hold its bar for 1 s to unlock.
   // Parser version 5 (the score's tempo changes and beat unit).
   // v2.19: From the score gets suggested spots (◀ ▶ and a chooser): the
@@ -1614,22 +1594,29 @@
   // when it first arrives. To ship a new concert, add an entry here with a NEW
   // id; changing an existing entry won't reach devices that already have it.
   // v2.24: Grotto songs → their scores in /private-data/MXL on the server.
+  // v2.62 (DFF, Nov 22): his re-laid-out Silent Night (lyrics 12 pt, fitted
+  // to the page in MuseScore), saved under his own name. Replaces
+  // Silent-Night-LYRICS.mxl (same notes and words, checked).
+  const SILENT_NIGHT_SCORE = 'Silent-Night-112226.mxl';
   const GROTTO_SCORE_LINKS = {
     'A Lovely Rose Is All My Song': 'A-Lovely-Rose.mxl',
     'Angels We Have Heard On High': 'Angels_with_Descant.mxl',
     'Arise, My Love': 'Arise-My-Love.mxl',
     'Laudate Dominum': 'Laudate-Dominum.mxl',
-    'Silent Night': 'Silent-Night-LYRICS.mxl',
+    'Silent Night': SILENT_NIGHT_SCORE,   // v2.62; before: Silent-Night-LYRICS.mxl
     'The Stars Are With the Voyager': 'The Stars Are With the Voyager.mxl',
     'Tomorrow Shall Be My Dancing Day': 'Tomorrow_Shall_Be_SATB_v5.mxl',
     'White Christmas': 'White-Christmas-LYRICS_v2.mxl',
-    // v2.40: DFF's new transcriptions, and Silent Night with only the German
-    // verse (its own song, so it can be practised apart from the English).
+    // v2.40: DFF's new transcriptions.
     'Ding Dong Merrily On High': 'Ding-Dong-Merrily-On-High.mxl',
     'Good King Wenceslas': 'Good-King-Wenceslas.mxl',
-    'Patapan': 'Patapan.mxl',
-    'Silent Night (German)': 'Silent-Night-German.mxl'
+    'Patapan': 'Patapan.mxl'
+    // v2.40–2.60: 'Silent Night (German)': 'Silent-Night-German.mxl' (its own
+    // song). v2.61 (DFF): the German is verse 3 of Silent Night's own score,
+    // so that song is gone (GROTTO_GERMAN_LINK keeps the link for the 2.40
+    // fixes an older device still runs before the 2.61 drop).
   };
+  const GROTTO_GERMAN_LINK = { 'Silent Night (German)': 'Silent-Night-German.mxl' };   // v2.61
 
   // v2.46 (DFF): two songs added at the bottom of the Grotto (uncompressed
   // MusicXML from Finale, hence .mxml). v2.53: they moved to Upcoming as
@@ -1652,10 +1639,11 @@
 
   // v2.40 (DFF): the German Silent Night uses the same points as the English
   // one (ScoreReader.borrowSpots). score file → the file whose points it takes.
-  const SCORE_POINTS_FROM = { 'Silent-Night-German.mxl': 'Silent-Night-LYRICS.mxl' };
+  const SCORE_POINTS_FROM = { 'Silent-Night-German.mxl': SILENT_NIGHT_SCORE };   // v2.62: DFF's new file
 
   // v2.40: Silent Night (German) has the same music as Silent Night, so the
-  // same key, pitches, BPM and End.
+  // same key, pitches, BPM and End. v2.61: no longer in the Grotto; kept for
+  // the 2.40 fix, which a device older than 2.40 runs before the 2.61 drop.
   const GROTTO_SILENT_NIGHT_GERMAN = "Silent Night (German) | C | C3, D4, E4, G4 | 96/8 | C3, C4, E4, G4";
 
   // v2.51 (DFF, Nov 11): the Grotto's concert order. Songs not named here
@@ -1678,6 +1666,27 @@
     'Walking Down the Road to Bethlehem'
   ];
 
+  // v2.64 (DFF, Nov 23): the Grotto's new concert order -- Stars moves from
+  // 5th to 8th, to close Part 1 (Part 1: Patapan .. Stars; Part 2: Arise ..
+  // Walking Down the Road). "Edit the Grotto playlist -- don't make a new
+  // version. Just change the order ... and make sure everybody gets it."
+  const GROTTO_ORDER_1123 = [
+    'Patapan',
+    'Good King Wenceslas',
+    'Angels We Have Heard On High',
+    'Love',
+    'Laudate Dominum',
+    'Ubi Caritas',
+    'A Lovely Rose Is All My Song',
+    'The Stars Are With the Voyager',
+    'Arise, My Love',
+    'Tomorrow Shall Be My Dancing Day',
+    'Ding Dong Merrily On High',
+    'White Christmas',
+    'Silent Night',
+    'Walking Down the Road to Bethlehem'
+  ];
+
   // v2.53 (DFF, Nov 13): a new setlist, "Upcoming": The Coolin' and Winter
   // Solstice (new scores), then October and The Day Slipped By, moved from
   // the Grotto with " (MAC)" added to their names. Values from the scores:
@@ -1687,17 +1696,36 @@
   // Winter Solstice (Naomi LaViolette) D major, starts on a B minor chord
   // B3 D4 F#4 D5, Lento quarter = 65–75 (70, the score's playback), ends
   // D3 A3 F#4 A4. The two MAC songs keep their Grotto values.
+  // v2.56 (DFF, Nov 19): Dashing Away added; October (MAC) and The Day
+  // Slipped By (MAC) removed. Values from the score (Rutter's SATBarB
+  // arrangement): F major, the men's unison pickup C3, Lively dotted
+  // quarter = 112 in 6/8 ("112/4."), ends on Bb in octaves (Bb2 Bb3 Bb4).
+  // v2.57 (DFF, Nov 19): The Lover's Ghost (Vaughan Williams, SATB) added
+  // after Dashing Away. Values from the score: C# minor, the half-note pickup
+  // chord C#3 E3 C#4 G#4, Lento ma non troppo half = 54 in 4/2 ("54/2"),
+  // ends on a C# major chord C#4 E#4 G#4 C#5 (E#4 written F4: the pitch
+  // names here take no E#).
+  // v2.58 (DFF, Nov 19): its score keeps DFF's file name,
+  // The_Lovers_Ghost_RVW_SATB_v1.mxl (2.57 linked a renamed copy that
+  // never went to the server). One scores folder now: private-data/MXL.
   const UPCOMING_ID = 'upcoming-2026';
   const UPCOMING_MOVES = {
     'October': 'October (MAC)',
     'The Day Slipped By': 'The Day Slipped By (MAC)'
   };
+  const LOVERS_GHOST_SCORE = 'The_Lovers_Ghost_RVW_SATB_v1.mxl';   // v2.58
   const UPCOMING_SCORE_LINKS = {
     "The Coolin'": 'Barber-The-Coolin-v4.mxl',
     'Winter Solstice': 'Winter-Solstice.mxl',
-    'October (MAC)': 'MAC-October-by-Farmer.mxml',
-    'The Day Slipped By (MAC)': 'MAC-The-Day-Slipped-By.mxml'
+    'Dashing Away': 'Dashing-Away.mxl',   // v2.56
+    "The Lover's Ghost": LOVERS_GHOST_SCORE   // v2.57; v2.58: DFF's file name
   };
+  // v2.56: the line added to Upcoming on devices that already have it, and
+  // the two songs taken out of it.
+  const UPCOMING_DASHING_AWAY = "Dashing Away | F | C3 | 112/4. | Bb2, Bb3, Bb4";
+  const UPCOMING_DROPS = ['October (MAC)', 'The Day Slipped By (MAC)'];
+  // v2.57: the line added to Upcoming on devices that already have it.
+  const UPCOMING_LOVERS_GHOST = "The Lover's Ghost | C#m | C#3, E3, C#4, G#4 | 54/2 | C#4, F4, G#4, C#5";
 
   // The single built-in list from v2.1 and earlier ("Earlier setlist", a
   // built-in from 2.2 to 2.52; DFF deleted it in 2.53). Kept only so the 2.1
@@ -1728,21 +1756,25 @@
         // order doesn't name stay at the bottom.
         // v2.52: DFF's metronome marks with their beat notes (Stars: quarter
         // = 68, his answer; Silent Night (German) follows Silent Night).
-        "Patapan | Gm | G4, G2, D3, G4 | 60/2 | G2, Bb3, D4, G4",   // v2.51: ladies' G4 first, then bass/tenor (DFF)
+        // v2.64: DFF's new order (GROTTO_ORDER_1123): Stars after Lovely Rose.
+        // v2.67: DFF's new tempos (Nov 25): Angels 60/2, Laudate 82/2, White
+        // Christmas 56/2; the two 6/8 songs in 2 by the dotted quarter (DFF):
+        // Stars 68/4., Silent Night 32/4. (same speed as eighth = 96).
+        "Patapan | Gm | G4, G2, D3, G4 | 86/2 | G2, Bb3, D4, G4",   // v2.51: ladies' G4 first, then bass/tenor (DFF); v2.59: half = 86 (DFF)
         "Good King Wenceslas | A | A3, C#4, E4, A4 | 84/2 | A2, A3, C#4, A4",   // v2.43: half = 84 (DFF: 61 was "incredibly slow"; it's lively)
-        "Angels We Have Heard On High | F | F3, C4, F4, A4 | 110/4 | F3, A3, C4, F4, F5, A5",
+        "Angels We Have Heard On High | F | F3, C4, F4, A4 | 60/2 | F3, A3, C4, F4, F5, A5",   // v2.67: half = 60 (DFF)
         "Love | F | F3, A3, F4 | 72/4 | F2, C3, A3, F4",
-        "The Stars Are With the Voyager | Dm | D3 | 68/4 | A2, D3, F#3, D4",
-        "Laudate Dominum | C | C4, D4, E4, G4 | 75/2 | C3, G3, C4, E4, G4",
+        "Laudate Dominum | C | C4, D4, E4, G4 | 82/2 | C3, G3, C4, E4, G4",   // v2.67: half = 82 (DFF)
         "Ubi Caritas | Eb | Eb3, Eb4 | 70/4 | Eb2, Bb2, Eb3, G3, Bb3, Eb4",
         "A Lovely Rose Is All My Song | Fm | F3, Ab3, C4, F4 | 72/4 | F3, A3, C4, F4",
+        "The Stars Are With the Voyager | Dm | D3 | 68/4. | A2, D3, F#3, D4",   // v2.64: closes Part 1 (DFF's new order); v2.67: dotted quarter = 68 (DFF)
         "Arise, My Love | Bm | B3, D4, F#4, B4 | 100/4 | B2, F#3, B3, D#4, B4",
         "Tomorrow Shall Be My Dancing Day | G | D3, D4 | 100/4 | G2, D3, B3, G4",   // v2.18: End G2 (DFF)
-        "Ding Dong Merrily On High | Bb | Bb2, D4, F4, Bb4 | 110/4 | Bb2, D4, F4, Bb4",
-        "White Christmas | C | G3, B3, D4, E4 | 108/4 | D3, B3, E4, F#4",
-        "Silent Night | C | C3, D4, E4, G4 | 96/8 | C3, C4, E4, G4",
-        "Walking Down the Road to Bethlehem | Dm | D3, D4 | 66/2 | E3, E4, E5",
-        GROTTO_SILENT_NIGHT_GERMAN   // v2.40
+        "Ding Dong Merrily On High | Bb | Bb2, D4, F4, Bb4 | 72/2 | Bb2, D4, F4, Bb4",   // v2.63: in 2, half = 72 (DFF)
+        "White Christmas | C | G3, B3, E4, D4 | 56/2 | D3, B3, E4, F#4",   // v2.55: soprano E4 before alto D4 (DFF); v2.63: End + S1 D5; v2.67: split undone (DFF), half = 56
+        "Silent Night | C | C3, D4, E4, G4 | 32/4. | C3, C4, E4, G4",   // v2.67: dotted quarter = 32 (DFF; was eighth = 96, same speed)
+        "Walking Down the Road to Bethlehem | Dm | D3, D4 | 66/2 | E3, E4, E5"
+        // v2.40–2.60: Silent Night (German) here; v2.61: verse 3 of Silent Night (DFF)
         // v2.46–2.52: October and The Day Slipped By here; v2.53 → Upcoming
       ],
       // v2.24: the songs' scores on the server (file names only; the music
@@ -1758,8 +1790,8 @@
       lines: [
         "The Coolin' | F | A3, C4, E4, A4 | 40/4. | F2, C4, F4, A4",
         "Winter Solstice | D | B3, D4, F#4, D5 | 70/4 | D3, A3, F#4, A4",
-        "October (MAC) | Gm | D3, D4 | 60 | G2, G3, B3, G4",
-        "The Day Slipped By (MAC) | A | A4 | 100 | E3, B3, E4, G#4"
+        UPCOMING_DASHING_AWAY,   // v2.56; October (MAC) and The Day Slipped By (MAC) removed (DFF)
+        UPCOMING_LOVERS_GHOST    // v2.57 (DFF)
       ],
       scores: UPCOMING_SCORE_LINKS
     }
@@ -1829,7 +1861,7 @@
       adds: [{ after: 'Silent Night', line: GROTTO_SILENT_NIGHT_GERMAN }] },
     { id: 'grotto-score-links-2026-11-04',
       lists: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
-      links: GROTTO_SCORE_LINKS },
+      links: Object.assign({}, GROTTO_SCORE_LINKS, GROTTO_GERMAN_LINK) },
     // v2.42 (DFF): Wenceslas about 30% faster. Its score now counts half
     // notes (half = 61, i.e. 122 quarters), so the BPM is 61. Changes only a
     // BPM that still reads 94, so one set by hand stays.
@@ -1856,7 +1888,7 @@
       adds: GROTTO_MAC_SONGS.map(line => ({ after: null, line })) },
     { id: 'grotto-score-links-mac-2026-11-04',
       lists: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
-      links: Object.assign({}, GROTTO_SCORE_LINKS, GROTTO_MAC_LINKS) },
+      links: Object.assign({}, GROTTO_SCORE_LINKS, GROTTO_GERMAN_LINK, GROTTO_MAC_LINKS) },
     // v2.51 (DFF): Patapan's starting pitches G4, G2, D3, G4, played in that
     // order (the ladies' G4 first). Changes only pitches that still read the
     // old ones, so pitches set by hand stay.
@@ -1901,7 +1933,114 @@
     // v2.54 (DFF): The Coolin' counts dotted quarters ("fix the dotted beat").
     // Changes only a BPM that still reads 40, so one set by hand stays.
     { id: 'coolin-dotted-2026-11-13', lists: [UPCOMING_ID],
-      bpmTo: { "The Coolin'": [40, '40/4.'] } }
+      bpmTo: { "The Coolin'": [40, '40/4.'] } },
+    // v2.55 (DFF, Nov 19): White Christmas plays the soprano's E4 before the
+    // alto's D4. Changes only pitches that still read the old ones, so
+    // pitches set by hand stay.
+    { id: 'grotto-white-christmas-order-2026-11-19',
+      lists: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
+      pitchesTo: { 'White Christmas': ['G3, B3, D4, E4', 'G3, B3, E4, D4'] } },
+    // v2.56 (DFF, Nov 19): October (MAC) and The Day Slipped By (MAC) leave
+    // Upcoming (with their score links); then Dashing Away is added after
+    // Winter Solstice (else at the end) and linked. Runs after the 2.53 move,
+    // so a device coming straight from 2.52 ends up the same. Each runs once.
+    { id: 'upcoming-mac-drops-2026-11-19', lists: [UPCOMING_ID], drops: UPCOMING_DROPS },
+    { id: 'upcoming-dashing-away-2026-11-19', lists: [UPCOMING_ID],
+      adds: [{ after: 'Winter Solstice', line: UPCOMING_DASHING_AWAY }] },
+    { id: 'upcoming-dashing-away-link-2026-11-19', lists: [UPCOMING_ID],
+      links: { 'Dashing Away': 'Dashing-Away.mxl' } },
+    // v2.57 (DFF, Nov 19): The Lover's Ghost added after Dashing Away (else
+    // at the end) and linked. Each runs once.
+    { id: 'upcoming-lovers-ghost-2026-11-19', lists: [UPCOMING_ID],
+      adds: [{ after: 'Dashing Away', line: UPCOMING_LOVERS_GHOST }] },
+    { id: 'upcoming-lovers-ghost-link-2026-11-19', lists: [UPCOMING_ID],
+      links: { "The Lover's Ghost": LOVERS_GHOST_SCORE } },
+    // v2.58: a device that ran 2.57's link fix points at The-Lovers-Ghost.mxl,
+    // which isn't on the server; move it to DFF's file name. Only a link that
+    // still reads the old name changes. Runs once.
+    { id: 'upcoming-lovers-ghost-relink-2026-11-19', lists: [UPCOMING_ID],
+      relinks: { "The Lover's Ghost": ['The-Lovers-Ghost.mxl', LOVERS_GHOST_SCORE] } },
+    // v2.59 (DFF, Nov 20): "I want one version -- just edit the existing
+    // Patapan so that its 86 bpm instead of 60 ... And then delete Patapan
+    // (2)." A "Patapan (2)" made by Import's New version goes (with its score
+    // link and any pending "score changed" question for either), so there is
+    // nothing to choose on reload. Then Patapan's 60/2 becomes 86/2 (a BPM
+    // set by hand to something else stays). Each runs once.
+    { id: 'grotto-patapan-one-2026-11-20',
+      lists: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
+      merges: { 'Patapan': 'Patapan (2)' } },
+    { id: 'grotto-patapan-86-2026-11-20',
+      lists: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
+      bpmTo: { 'Patapan': ['60/2', '86/2'] } },
+    // v2.60 (DFF, Nov 20): "when Patapan opens up, it still shows 60 bpm".
+    // 2.59 only changed an exact "60/2" in the two Grotto ids. Now: in every
+    // list on the device, drop a "Patapan (2)" beside Patapan, and Patapan
+    // is 86/2 whatever its BPM reads. Each runs once.
+    { id: 'all-patapan-one-2026-11-20b', lists: '*',
+      merges: { 'Patapan': 'Patapan (2)' } },
+    { id: 'all-patapan-86-2026-11-20b', bpmSet: { 'Patapan': '86/2' } },
+    // v2.61 (DFF, Nov 21): "drop English verse 3, and replace it with the
+    // German lyrics. Then you can also drop the separate Silent Night (German)
+    // entry from the setlist." The score change is in Silent-Night-LYRICS.mxl
+    // itself (same file name, so devices re-fetch it); here the German song
+    // leaves every list on the device, with its score link, in place (no new
+    // list or copy). Runs once.
+    { id: 'all-silent-night-german-drop-2026-11-21', lists: '*',
+      drops: ['Silent Night (German)'] },
+    // v2.62 (DFF, Nov 22): "I replaced it ... Please re-integrate that
+    // version, replacing the previous one." Silent Night's link moves to his
+    // file in every list, in place. Only a link that still reads the old
+    // name changes (one chosen by hand stays). Point edits are kept by song
+    // title, so they carry over. Runs once.
+    { id: 'all-silent-night-relink-2026-11-22', lists: '*',
+      relinks: { 'Silent Night': ['Silent-Night-LYRICS.mxl', SILENT_NIGHT_SCORE] } },
+    // v2.63 (DFF, Nov 23): "change Ding Dong Merrily on High tempo to 72 bpm
+    // in 2. Override any other changes -- this is what I want it to be, and
+    // everybody else should pick that up." Set in every list, whatever it
+    // reads (as Patapan in 2.60). Runs once.
+    { id: 'all-dingdong-72-2026-11-23', bpmSet: { 'Ding Dong Merrily On High': '72/2' } },
+    // v2.63 (DFF, Nov 23): White Christmas's last note splits the sopranos
+    // (2nd stay on F#4, 1st go up to D5), in White-Christmas-LYRICS_v2.mxl
+    // itself (same name, so devices re-fetch it). The End follows the score,
+    // so the director isn't asked about it on reload. Only an End that still
+    // reads the old chord changes (a hand-set one stays). Runs once.
+    { id: 'all-white-christmas-end-2026-11-23', lists: '*',
+      ends: { 'White Christmas': ['D3, B3, E4, F#4', 'D3, B3, E4, F#4, D5'] } },
+    // v2.64 (DFF, Nov 23): the Grotto in his new concert order, in place (no
+    // new list, no copy). '*' = every list on the device that holds the
+    // Grotto (at least half its songs: a member's own copy too); any other
+    // list is left alone. Songs not in the order keep their own order after
+    // it. Only the order changes; every line stays as the device has it.
+    // Runs once.
+    { id: 'all-grotto-order-2026-11-23', lists: '*', order: GROTTO_ORDER_1123 },
+    // v2.65 (DFF, Nov 23): "WhiteChristmas signalled an update, so I said to
+    // accept it, and now I have 2 of them ... There can be only one." The
+    // "score changed" review's New version made "White Christmas (2)". It
+    // goes (with its score link and any pending question), and the song
+    // itself stays as it was, in its place in the Grotto. Then, in every
+    // list on the device, any other "Title (n)" beside its "Title", and any
+    // second line with the very same title, goes the same way: one entry
+    // per song. No new list. Each runs once.
+    { id: 'all-white-christmas-one-2026-11-23', lists: '*',
+      merges: { 'White Christmas': 'White Christmas (2)' } },
+    { id: 'all-one-each-2026-11-23', oneEach: true },
+    // v2.67 (DFF, Nov 25): "undo that last change to White Christmas for the
+    // 1st sops in the last note. Don't do that." The score is back to its
+    // pre-split copy (same file name, so devices re-fetch it), and the End
+    // goes back with it in every list. Only an End still reading the split
+    // chord changes (a hand-set one stays). Runs once.
+    { id: 'all-white-christmas-unsplit-2026-11-25', lists: '*',
+      ends: { 'White Christmas': ['D3, B3, E4, F#4, D5', 'D3, B3, E4, F#4'] } },
+    // v2.67 (DFF, Nov 25): his new Grotto tempos, set in every list,
+    // whatever it reads (as Patapan and Ding Dong). The two 6/8 songs go
+    // in 2 by the dotted quarter (DFF: "the time is for a dotted-quarter,
+    // not a half. Both songs."); Silent Night keeps its speed. Runs once.
+    { id: 'all-grotto-tempos-2026-11-25', bpmSet: {
+      'Angels We Have Heard On High': '60/2',
+      'Laudate Dominum': '82/2',
+      'The Stars Are With the Voyager': '68/4.',
+      'White Christmas': '56/2',
+      'Silent Night': '32/4.' } }
   ];
 
   function applyBuiltinFixes(lib) {
@@ -1912,6 +2051,7 @@
       if (f.bpms) { fillBuiltinBpms(lib, f); return; }
       if (f.ends) { fixBuiltinEnds(lib, f); return; }
       if (f.links) { addBuiltinLinks(lib, f); return; }   // v2.24
+      if (f.relinks) { relinkBuiltinScores(lib, f); return; }   // v2.58
       if (f.adds) { addBuiltinSongs(lib, f); return; }    // v2.40
       if (f.bpmTo) { changeBuiltinBpms(lib, f); return; } // v2.42
       if (f.keepOnly) { keepOnlyList(lib, f); return; }   // v2.44
@@ -1919,6 +2059,10 @@
       if (f.order) { reorderBuiltinList(lib, f); return; }      // v2.51
       if (f.removeList) { removeBuiltinList(lib, f); return; }  // v2.53
       if (f.moves) { moveBuiltinSongs(lib, f); return; }        // v2.53
+      if (f.drops) { dropBuiltinSongs(lib, f); return; }        // v2.56
+      if (f.merges) { mergeBuiltinCopies(lib, f); return; }     // v2.59
+      if (f.bpmSet) { setBuiltinBpms(lib, f); return; }         // v2.60
+      if (f.oneEach) { oneEntryEach(lib, f); return; }          // v2.65
       const list = lib.lists.find(l => l.id === f.list);
       if (!list || !list.csv) return;
       if (f.replace) { replaceBuiltinList(lib, list, f); return; }
@@ -1954,7 +2098,8 @@
   // v2.18: replace an End chord (5th field) that still reads the old one.
   function fixBuiltinEnds(lib, f) {
     const norm = t => (t || '').split(',').map(x => x.trim()).filter(Boolean).join(', ');
-    f.lists.forEach(id => {
+    const ids = f.lists === '*' ? lib.lists.map(l => l.id) : f.lists;   // v2.63: '*' = every list
+    ids.forEach(id => {
       const list = lib.lists.find(l => l.id === id);
       if (!list || !list.csv) return;
       list.csv = list.csv.split('\n').map(line => {
@@ -1980,6 +2125,22 @@
       });
       if (Object.keys(links).length) list.scores = links;
       console.log('*** builtin fix ' + f.id + ': ' + list.name);
+    });
+  }
+
+  // v2.58: point a song's score link at a new file name, only where it
+  // still reads the old one (relinks = { title: [oldName, newName] }).
+  function relinkBuiltinScores(lib, f) {
+    const ids = f.lists === '*' ? lib.lists.map(l => l.id) : f.lists;   // v2.62: '*' = every list
+    ids.forEach(id => {
+      const list = lib.lists.find(l => l.id === id);
+      if (!list || !list.scores || typeof list.scores !== 'object') return;
+      Object.keys(f.relinks).forEach(t => {
+        const [from, to] = f.relinks[t];
+        if (list.scores[t] !== from) return;
+        list.scores[t] = to;
+        console.log('*** builtin fix ' + f.id + ': ' + t + ' → ' + to + ' in ' + list.name);
+      });
     });
   }
 
@@ -2021,12 +2182,19 @@
 
   // v2.51: put a list's songs in the given order. Songs the order doesn't
   // name keep their own order after those it does; blank or # lines go too.
+  // v2.64: lists '*' = every list that holds at least half the order's
+  // songs (a Grotto, whatever its id); others are left alone.
   function reorderBuiltinList(lib, f) {
     const titleOf = line => (line.split('|')[0] || '').trim();
-    f.lists.forEach(id => {
+    const ids = f.lists === '*' ? lib.lists.map(l => l.id) : f.lists;   // v2.64
+    ids.forEach(id => {
       const list = lib.lists.find(l => l.id === id);
       if (!list || !list.csv) return;
       const lines = list.csv.split('\n');
+      if (f.lists === '*') {   // v2.64: only a list that is the Grotto
+        const have = f.order.filter(t => lines.some(l => titleOf(l) === t)).length;
+        if (have * 2 < f.order.length) return;
+      }
       const named = [], rest = [];
       f.order.forEach(t => { const at = lines.findIndex(l => titleOf(l) === t && !named.includes(l)); if (at >= 0) named.push(lines[at]); });
       lines.forEach(l => { if (!named.includes(l)) rest.push(l); });
@@ -2090,6 +2258,111 @@
         target.scores[newTitle] = link;
       }
       console.log('*** builtin fix ' + f.id + ': ' + newTitle + ' in ' + target.name);
+    });
+  }
+
+  // v2.56: take the named songs (drops = [title, ...]) out of the lists,
+  // with their score links. Removed whatever the line now reads; a song
+  // already gone is skipped.
+  function dropBuiltinSongs(lib, f) {
+    const titleOf = line => (line.split('|')[0] || '').trim();
+    const ids = f.lists === '*' ? lib.lists.map(l => l.id) : f.lists;   // v2.61: '*' = every list
+    ids.forEach(id => {
+      const list = lib.lists.find(l => l.id === id);
+      if (!list || !list.csv) return;
+      const lines = list.csv.split('\n');
+      const kept = lines.filter(line => !f.drops.includes(titleOf(line)));
+      if (kept.length === lines.length) return;
+      list.csv = kept.join('\n');
+      if (list.scores && typeof list.scores === 'object') f.drops.forEach(t => { delete list.scores[t]; });
+      console.log('*** builtin fix ' + f.id + ': ' + (lines.length - kept.length) + ' song(s) left ' + list.name);
+    });
+  }
+
+  // v2.59: one song where Import's New version made a second one
+  // (merges = { title: copy title }). Both there: the copy's line and score
+  // link go, the song itself is untouched. Only the copy there: it takes the
+  // song's title (and its link moves). Pending "score changed" questions for
+  // either title in these lists are dropped too, so the banner doesn't ask.
+  function mergeBuiltinCopies(lib, f) {
+    const titleOf = line => (line.split('|')[0] || '').trim();
+    const CHANGES_KEY = 'setlistScoreChanges';   // = SCORE_CHANGES_KEY (declared further down)
+    const ids = f.lists === '*' ? lib.lists.map(l => l.id) : f.lists;   // v2.60: '*' = every list
+    ids.forEach(id => {
+      const list = lib.lists.find(l => l.id === id);
+      if (!list || !list.csv) return;
+      Object.keys(f.merges).forEach(keep => {
+        const copy = f.merges[keep];
+        const lines = list.csv.split('\n');
+        if (!lines.some(l => titleOf(l) === copy)) return;
+        const links = (list.scores && typeof list.scores === 'object') ? list.scores : null;
+        if (lines.some(l => titleOf(l) === keep)) {
+          list.csv = lines.filter(l => titleOf(l) !== copy).join('\n');
+          if (links) delete links[copy];
+          console.log('*** builtin fix ' + f.id + ': "' + copy + '" removed from ' + list.name);
+        } else {
+          list.csv = lines.map(l => {
+            if (titleOf(l) !== copy) return l;
+            const cols = l.split('|');
+            cols[0] = keep + ' ';
+            return cols.join('|');
+          }).join('\n');
+          if (links && links[copy]) { links[keep] = links[copy]; delete links[copy]; }
+          console.log('*** builtin fix ' + f.id + ': "' + copy + '" renamed "' + keep + '" in ' + list.name);
+        }
+        let pending = [];
+        try { pending = JSON.parse(safeGetItem(CHANGES_KEY) || '[]'); } catch (err) { pending = []; }
+        if (!Array.isArray(pending)) return;
+        const left = pending.filter(c => !(c && c.list === id && (c.title === keep || c.title === copy)));
+        if (left.length !== pending.length) safeSetItem(CHANGES_KEY, JSON.stringify(left));
+      });
+    });
+  }
+
+  // v2.65: one entry per song in every list. A "Title (n)" whose "Title" is
+  // in the same list goes (through mergeBuiltinCopies, so its score link
+  // and pending questions go too); then a second line with exactly the
+  // same title goes (the first one stays, with the song's link).
+  function oneEntryEach(lib, f) {
+    const titleOf = line => (line.split('|')[0] || '').trim();
+    lib.lists.forEach(list => {
+      if (!list || !list.csv) return;
+      const titles = list.csv.split('\n').map(titleOf).filter(Boolean);
+      titles.forEach(t => {
+        const m = /^(.*\S)\s+\((\d+)\)$/.exec(t);
+        if (!m || !titles.includes(m[1])) return;
+        mergeBuiltinCopies(lib, { id: f.id, lists: [list.id], merges: { [m[1]]: t } });
+      });
+      const seen = new Set();
+      const lines = list.csv.split('\n');
+      const kept = lines.filter(line => {
+        const t = titleOf(line);
+        if (!t) return true;
+        if (seen.has(t)) return false;
+        seen.add(t);
+        return true;
+      });
+      if (kept.length === lines.length) return;
+      list.csv = kept.join('\n');
+      console.log('*** builtin fix ' + f.id + ': ' + (lines.length - kept.length) + ' repeated line(s) removed from ' + list.name);
+    });
+  }
+
+  // v2.60: set a song's BPM (4th field) in every list, whatever it reads
+  // (bpmSet = { title: value }). DFF asked for this value outright.
+  function setBuiltinBpms(lib, f) {
+    lib.lists.forEach(list => {
+      if (!list || !list.csv) return;
+      list.csv = list.csv.split('\n').map(line => {
+        const cols = line.split('|');
+        const want = f.bpmSet[(cols[0] || '').trim()];
+        if (!want || cols.length < 3) return line;
+        if (cols.length > 3 && cols[3].trim() === want) return line;
+        if (cols.length === 3) cols.push(' ' + want);
+        else cols[3] = ' ' + want + ' ';
+        console.log('*** builtin fix ' + f.id + ': ' + cols[0].trim() + ' = ' + want + ' in ' + list.name);
+        return cols.join('|');
+      }).join('\n');
     });
   }
 
@@ -2241,8 +2514,6 @@
   // runs at load and asks whether the mic is open).
   const tuner = { on: false, stream: null, source: null, boost: null, analyser: null, sink: null,
     buf: null, raf: 0, recent: [], lastHeard: 0, heardAny: false, nsdf: null };
-  // v2.27: end chord check state (mic open while it listens)
-  const endCheck = { on: false, seq: 0, stream: null, source: null, analyser: null, sink: null, timer: null };
   const decodedBufferCache = {};
   // v2.14: let go of the audio when nothing has sounded for a while. Holding a
   // running AudioContext in the 'playback' session makes iOS treat the page as
@@ -2881,9 +3152,6 @@
     document.getElementById('endBtn').hidden = !(on && song && song.end && song.end.length);
     document.getElementById('tunerBtn').hidden = !on;
     if (!on && tuner.on) closeTuner();
-    // v2.27: the end chord check, for a song with an End chord
-    document.getElementById('endCheckBtn').hidden = !(on && song && song.end && song.end.length);
-    if (!on) closeEndCheck();
   }
 
   function currentSong() {
@@ -3074,7 +3342,6 @@
       container.appendChild(btn);
     });
 
-    closeEndCheck();   // v2.27: a result is for the song it was taken on
     buildRehearsalGrid(song);
     updateSongNote(song);   // v2.21
     updateMetronomeSection(song);
@@ -3116,7 +3383,7 @@
   function setPlaybackAudioSession() {
     if (!('audioSession' in navigator)) return;
     try {
-      navigator.audioSession.type = (tuner.on || endCheck.on) ? 'play-and-record' : 'playback';
+      navigator.audioSession.type = tuner.on ? 'play-and-record' : 'playback';
     } catch (e) {
       console.warn('*** audioSession.type assignment failed', e);
     }
@@ -3169,7 +3436,6 @@
   // piano samples are kept either way.
   function releaseAudio(close) {
     if (tuner.on) closeTuner();
-    if (endCheck.on) stopEndCheck('');   // v2.27
     // v2.16: resting only happens when no metronome is sounding, so a running
     // visual metronome (no audio needed) keeps flashing; 2.14 stopped it.
     if (metronomeRunning && (close || metronomeMode === 'sound')) stopMetronome();
@@ -3215,7 +3481,7 @@
   function onAudioIdle() {
     audioIdleTimer = null;
     if (!audioCtx) return;
-    if (tuner.on || endCheck.on || (metronomeRunning && metronomeMode === 'sound') || performance.now() < soundEndsAt) {
+    if (tuner.on || (metronomeRunning && metronomeMode === 'sound') || performance.now() < soundEndsAt) {
       armAudioIdle();
       return;
     }
@@ -3229,7 +3495,7 @@
     // A context that stopped on its own (iOS interruption, a media-process
     // relaunch) or that didn't play last time is replaced, not coaxed:
     // resuming those often never comes back without a page reload.
-    if (audioCtx && !tuner.on && !endCheck.on && audioCtx.state !== 'running' &&
+    if (audioCtx && !tuner.on && audioCtx.state !== 'running' &&
         (audioStuck || audioCtx.state === 'closed' || audioCtx.state === 'interrupted' || !audioRestingByUs)) {
       console.log('*** audio not running (' + audioCtx.state + (audioStuck ? ', stuck' : '') + '): new context');
       rebuildAudioContext();
@@ -3721,7 +3987,6 @@
     if (concertLocked()) return;   // v2.27
     stopMetronome();
     closeTuner();
-    closeEndCheck();   // v2.27
     document.getElementById('performView').style.display = 'none';
     document.getElementById('editView').style.display = '';
     document.getElementById('editSetlistBtn').style.display = 'none';
@@ -5371,7 +5636,7 @@
   }
 
   // Fetches and reads one score, then adds the song, links it quietly, or
-  // asks Overwrite / New version (DFF's rule: typed values win).
+  // asks Overwrite / Cancel (DFF's rule: typed values win; v2.65: no New version).
   async function importScore(file) {
     hideScoreCompare();
     scoresMsg(`Reading ${file}…`, '');
@@ -5444,18 +5709,25 @@
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.dataset.field = r.field;
+        if (p.change) cb.checked = true;   // v2.65: the score changed, so its value is the yes
         line.appendChild(cb);
       }
       const t = document.createElement('span');
       t.textContent = r.kind === 'differs'
-        ? `${r.label}: yours ${r.mine}, score${p.change ? ' now' : ''} ${r.theirs}. Tick to use the score's.`
+        ? `${r.label}: yours ${r.mine}, score${p.change ? ' now' : ''} ${r.theirs}.` + (p.change ? ' Untick to keep yours.' : " Tick to use the score's.")
         : `${r.label}: blank, will be ${r.theirs} from the score.`;
       line.appendChild(t);
       box.appendChild(line);
     });
     const btns = document.createElement('div');
     btns.className = 'form-btn-row';
-    [['Overwrite', 'btn-main', scoreOverwrite], ['New version', 'btn-cancel', scoreNewVersion], [p.change ? 'Keep mine' : 'Cancel', 'btn-cancel', scoreCancel]]
+    // v2.65 (DFF: "There can be only one"): no New version. Either choice
+    // changes this one song in place; nothing is ever copied.
+    const note = document.createElement('div');
+    note.className = 'field-hint';
+    note.textContent = `Either way there is still one "${song.title}": it is changed in place, never copied.`;
+    box.appendChild(note);
+    [[p.change ? "Use the score's" : 'Overwrite', 'btn-main', scoreOverwrite], [p.change ? 'Keep mine' : 'Cancel', 'btn-cancel', scoreCancel]]
       .forEach(([label, cls, fn]) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -5502,21 +5774,8 @@
     if (p.change) finishScoreChange(p.change);   // v2.22
   }
 
-  // New version: a second entry right after it, all values from the score.
-  function scoreNewVersion() {
-    const p = scorePending;
-    if (!p) return;
-    const base = songs[p.idx].title;
-    const song = Object.assign({}, p.fromScore, { title: uniqueTitle(base) });
-    songs.splice(p.idx + 1, 0, song);
-    linkScore(song.title, p.file);
-    saveSongsToStorage();
-    hideScoreCompare();
-    renderSongListEditor();
-    scoresMsg(`Added "${song.title}" with the score's values.`, 'ok');
-    if (!p.change) markScoreRow(p.file, 'done', `✓ Added "${song.title}" with the score's values.`);   // v2.28
-    if (p.change) finishScoreChange(p.change);   // v2.22
-  }
+  // v2.65: New version removed (it made a second entry, e.g. "White
+  // Christmas (2)"; DFF wants one entry per song).
 
   // ---- the join link (director) ----
   function joinLinkFor(token) {
@@ -5811,7 +6070,7 @@
   // asked about again. Those land in localStorage[SCORE_CHANGES_KEY] as
   // [{ list, title, file, line (the new score's values as a song line),
   // fields }] and a banner on the perform view offers Review, which opens
-  // the Import comparison (Overwrite / New version / Keep mine).
+  // the Import comparison (v2.65: Use the score's, pre-ticked / Keep mine).
   const SCORE_CHANGES_KEY = 'setlistScoreChanges';
 
   function loadScoreChanges() {
@@ -5899,7 +6158,7 @@
     document.getElementById('scoreCompare').scrollIntoView({ block: 'center' });
   }
 
-  // After Overwrite / New version / Keep mine: forget it, show the next one.
+  // After Use the score's / Keep mine: forget it, show the next one.
   function finishScoreChange(c) {
     saveScoreChanges(loadScoreChanges().filter(x => !(x.list === c.list && x.title === c.title)));
     updateScoreChangeBanner();
@@ -8934,198 +9193,6 @@
   }
 
 
-  // ---- v2.27: end chord check ----
-  // After the choir sings the final chord, 🎯 listens for ENDCHECK_LISTEN_S
-  // and compares what it hears with the song's End chord. A sung chord has
-  // no single pitch, so this looks at the spectrum instead of the tuner's
-  // detector: for each End note, the strongest peak within ±ENDCHECK_WINDOW
-  // cents of its first four harmonics (peaks at least 12 dB above the
-  // surroundings), read to a fraction of a bin. Harmonics shared by two End
-  // notes (octaves, fifths) count for both: the chord's tuning is the point.
-  // A note counts as heard only when its own pitch or its octave shows.
-  // Overall = the median over the notes heard. More than ~50¢ off can't be
-  // told from the next note over.
-  const ENDCHECK_LISTEN_S = 3;
-  const ENDCHECK_SKIP_S = 0.75;     // let the analyser's window fill first
-  const ENDCHECK_FFT = 32768;
-  const ENDCHECK_WINDOW = 55;       // cents either side
-  const ENDCHECK_PEAK_DB = 12;
-  const ENDCHECK_HARMONICS = 4;
-
-  function endCheckMsg(text) { document.getElementById('endCheckMsg').textContent = text; }
-
-  async function startEndCheck() {
-    const song = currentSong();
-    if (!song || !song.end || !song.end.length || endCheck.on) return;
-    if (tuner.on) closeTuner();
-    stopAudio();
-    const seq = ++endCheck.seq;
-    endCheck.on = true;
-    const panel = document.getElementById('endCheckPanel');
-    panel.hidden = false;
-    const main = document.getElementById('endCheckMain');
-    main.className = 'endcheck-main unclear';
-    main.textContent = 'Listening…';
-    document.getElementById('endCheckNotes').textContent = '';
-    document.getElementById('endCheckBtn').disabled = true;
-    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      stopEndCheck('The check needs the app opened from its web address or home-screen icon, not as a file.');
-      main.textContent = '';
-      return;
-    }
-    endCheckMsg('Asking for the microphone…');
-    setPlaybackAudioSession();   // 'play-and-record' while it listens
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: {
-        echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      if (!endCheck.on || seq !== endCheck.seq) { stream.getTracks().forEach(tr => tr.stop()); return; }
-      endCheck.stream = stream;
-      const track = stream.getAudioTracks()[0];
-      const st = track && track.getSettings ? track.getSettings() : {};
-      rebuildAudioContext(st.sampleRate || 0);   // the iPad lesson (see the tuner)
-      endCheck.source = audioCtx.createMediaStreamSource(stream);
-      endCheck.analyser = audioCtx.createAnalyser();
-      endCheck.analyser.fftSize = ENDCHECK_FFT;
-      endCheck.analyser.smoothingTimeConstant = 0;
-      endCheck.sink = audioCtx.createGain();
-      endCheck.sink.gain.value = 0;
-      endCheck.source.connect(endCheck.analyser);
-      endCheck.analyser.connect(endCheck.sink);
-      endCheck.sink.connect(audioCtx.destination);
-      const sr = audioCtx.sampleRate;
-      const bins = endCheck.analyser.frequencyBinCount;
-      const frame = new Float32Array(bins), acc = new Float64Array(bins), td = new Float32Array(4096);
-      let frames = 0, loud = 0;
-      const t0 = performance.now();
-      await new Promise(resolve => {
-        endCheck.timer = setInterval(() => {
-          if (!endCheck.on || seq !== endCheck.seq) { clearInterval(endCheck.timer); resolve(); return; }
-          const el = (performance.now() - t0) / 1000;
-          endCheckMsg('Hold the final chord… ' + Math.max(1, Math.ceil(ENDCHECK_LISTEN_S - el)));
-          if (el >= ENDCHECK_SKIP_S) {
-            endCheck.analyser.getFloatFrequencyData(frame);
-            for (let i = 0; i < bins; i++) acc[i] += Math.pow(10, frame[i] / 10);
-            endCheck.analyser.getFloatTimeDomainData(td);
-            let rms = 0;
-            for (let i = 0; i < td.length; i++) rms += td[i] * td[i];
-            if (Math.sqrt(rms / td.length) > 0.002) loud++;
-            frames++;
-          }
-          if (el >= ENDCHECK_LISTEN_S) { clearInterval(endCheck.timer); resolve(); }
-        }, 100);
-      });
-      if (seq !== endCheck.seq || !endCheck.on) return;
-      for (let i = 0; i < bins; i++) acc[i] /= Math.max(1, frames);
-      const res = analyzeEndChord(acc, sr, ENDCHECK_FFT, song.end);
-      showEndCheckResult(res, frames ? loud / frames : 0, song);
-      stopEndCheck(null);
-    } catch (err) {
-      console.log('*** end check mic failed', err);
-      if (seq !== endCheck.seq) return;
-      main.textContent = '';
-      stopEndCheck(err && err.name === 'NotAllowedError'
-        ? 'Microphone access was refused. Allow it for this app in Settings, then try again.'
-        : `Couldn't start the microphone (${err && err.name ? err.name : 'error'}).`);
-    }
-  }
-
-  // power: linear power per bin (the average over the listening time)
-  function analyzeEndChord(power, sr, fft, notes) {
-    const binHz = sr / fft;
-    const dB = x => 10 * Math.log10(x + 1e-30);
-    const rows = notes.map(n => {
-      const f0 = noteToHz(n.name);
-      let wsum = 0, csum = 0, low = false;
-      for (let h = 1; h <= ENDCHECK_HARMONICS; h++) {
-        const f = f0 * h;
-        if (f > Math.min(5000, sr / 2 - 200)) break;
-        const lo = Math.floor(f * Math.pow(2, -ENDCHECK_WINDOW / 1200) / binHz);
-        const hi = Math.ceil(f * Math.pow(2, ENDCHECK_WINDOW / 1200) / binHz);
-        let k = lo;
-        for (let i = lo; i <= hi; i++) if (power[i] > power[k]) k = i;
-        if (k <= lo || k >= hi) continue;                 // no peak inside the window
-        const blo = Math.floor(f * Math.pow(2, -0.25) / binHz), bhi = Math.ceil(f * Math.pow(2, 0.25) / binHz);
-        const band = [];
-        for (let i = blo; i <= bhi; i++) band.push(power[i]);
-        band.sort((a, b) => a - b);
-        const above = dB(power[k]) - dB(band[Math.floor(band.length / 2)]);
-        if (above < ENDCHECK_PEAK_DB) continue;
-        const a = dB(power[k - 1]), b = dB(power[k]), c = dB(power[k + 1]);
-        const den = a - 2 * b + c;
-        const d = den ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)) : 0;
-        const cents = 1200 * Math.log2((k + d) * binHz / f);
-        wsum += above;
-        csum += above * cents;
-        if (h <= 2) low = true;
-      }
-      // Heard only when its own note or its octave shows: a missing note's
-      // upper harmonics are often other chord notes' harmonics.
-      return { name: n.name, cents: wsum && low ? csum / wsum : null };
-    });
-    const heard = rows.filter(r => r.cents !== null).map(r => r.cents).sort((x, y) => x - y);
-    const mid = heard.length ? (heard.length % 2 ? heard[(heard.length - 1) / 2] : (heard[heard.length / 2 - 1] + heard[heard.length / 2]) / 2) : null;
-    return { rows, overall: mid, heard: heard.length };
-  }
-
-  function centsText(c) {
-    const r = Math.round(c);
-    return r === 0 ? '±0¢' : (r > 0 ? '+' : '−') + Math.abs(r) + '¢';
-  }
-
-  function showEndCheckResult(res, loudShare, song) {
-    const main = document.getElementById('endCheckMain');
-    const notesEl = document.getElementById('endCheckNotes');
-    notesEl.innerHTML = '';
-    res.rows.forEach(r => {
-      const s = document.createElement('span');
-      s.className = 'endcheck-note' + (r.cents === null ? ' not-heard' : '');
-      const b = document.createElement('b');
-      b.textContent = r.name;
-      s.appendChild(b);
-      s.append(' ' + (r.cents === null ? 'not heard' : centsText(r.cents)));
-      notesEl.appendChild(s);
-    });
-    if (loudShare < 0.3 || res.overall === null) {
-      main.className = 'endcheck-main unclear';
-      main.textContent = 'Couldn\'t hear the chord';
-      endCheckMsg('Sing the final chord and hold it while it listens. Bring the device closer if it\'s across the room.');
-      return;
-    }
-    const c = Math.round(res.overall);
-    const inTune = Math.abs(c) <= IN_TUNE_CENTS;
-    main.className = 'endcheck-main' + (inTune ? ' in-tune' : '');
-    main.textContent = inTune ? 'In tune' : `About ${Math.abs(c)}¢ ${c < 0 ? 'flat' : 'sharp'}`;
-    endCheckMsg(res.heard * 2 < res.rows.length
-      ? `Only ${res.heard} of ${res.rows.length} notes heard clearly, so take this as a rough guide.`
-      : (inTune ? `Within ${IN_TUNE_CENTS}¢ of the End chord (${song.end.map(p => p.name).join(', ')}).` : `Compared with the End chord: ${song.end.map(p => p.name).join(', ')}.`));
-  }
-
-  // Close the mic. msg: a message to show (null: keep the result's own).
-  function stopEndCheck(msg) {
-    if (endCheck.timer) { clearInterval(endCheck.timer); endCheck.timer = null; }
-    const was = endCheck.on;
-    endCheck.on = false;
-    try {
-      if (endCheck.source) endCheck.source.disconnect();
-      if (endCheck.analyser) endCheck.analyser.disconnect();
-      if (endCheck.sink) endCheck.sink.disconnect();
-    } catch (err) { /* ignore */ }
-    if (endCheck.stream) endCheck.stream.getTracks().forEach(tr => tr.stop());
-    endCheck.stream = endCheck.source = endCheck.analyser = endCheck.sink = null;
-    if (was && audioCtx) { setPlaybackAudioSession(); armAudioIdle(); }
-    const btn = document.getElementById('endCheckBtn');
-    if (btn) { btn.disabled = false; btn.innerHTML = '&#127919; Check the end chord again'; }
-    if (msg) endCheckMsg(msg);
-  }
-
-  function closeEndCheck() {
-    if (endCheck.on) { endCheck.seq++; stopEndCheck(null); }
-    const panel = document.getElementById('endCheckPanel');
-    if (panel) panel.hidden = true;
-    const btn = document.getElementById('endCheckBtn');
-    if (btn) { btn.disabled = false; btn.innerHTML = '&#127919; Check the end chord'; }
-  }
-
   // ---- v2.27: concert lock ----
   // 🔒 Lock (beside Edit) hides the setlist picker, Edit, Note Duration and
   // Roll Speed, and Rehearsal Mode (turned off), and adds a big Next. The
@@ -9143,7 +9210,6 @@
       if (document.getElementById('editView').style.display !== 'none') return;
       const t = document.getElementById('rehearsalToggle');
       if (t && t.checked) { t.checked = false; onRehearsalToggle(); }
-      closeEndCheck();
     }
     document.body.classList.toggle('is-locked', on);
     safeSetItem(LOCK_KEY, on ? 'on' : 'off');
@@ -9174,7 +9240,7 @@
 
   // Release the mic whenever the app leaves the screen.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { closeTuner(); if (endCheck.on) stopEndCheck(''); }
+    if (document.visibilityState === 'hidden') { closeTuner(); }
   });
 
   window.addEventListener('beforeunload', (e) => {

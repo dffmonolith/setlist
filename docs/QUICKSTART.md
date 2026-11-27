@@ -47,7 +47,6 @@ Turn on **Rehearsal Mode** at the bottom for tools you don't want on stage. Turn
 
 - The song's **key** in large type, and a four-octave **keyboard** (C2 to B5). The key's notes carry their scale degrees, the tonic is outlined, dots mark the starting pitches, and every key plays.
 - **▶ End** plays the song's ending chord as a block, so you can check where the choir finished.
-- **🎯 Check the end chord** listens for three seconds while the choir holds its last chord and says how far off it is, overall and note by note.
 - **🎤 Tuner**: sing or hold a note and see its name and how many cents sharp or flat it is. The microphone is on only while the tuner is open.
 
 <img src="setlist-rehearsal.jpg" alt="Rehearsal Mode: the tuner reading F4 +19 cents, the key of E-flat major and the keyboard" width="360">
@@ -59,8 +58,9 @@ Rehearsal Mode with the tuner open.
 From the score reads your choir's MusicXML files (.mxl, .mxml, .musicxml) from a small PHP script on your own web host. The scores stay behind two passwords (tokens): one for you as director, one for your singers. Indivisi's server is set up this way; the script isn't in the public download yet.
 
 1.  **Connect as director.** Edit › ♫ Scores › Connect, and enter the director token.
-2.  **♫ Import from Scores** lists the scores and links each one to a song in the current setlist. A new score fills in the key, pitches, tempo and ending chord; for a song you've already typed, you choose Overwrite, New version or Cancel, and the values you typed win unless you tick them.
-3.  **Send join link** sends your singers a link (by text or email) that connects their Setlist to the scores. Send them the [page for singers](JOIN.md) with it. A setlist link from you connects them too.
+2.  **♫ Import from Scores** lists the scores and links each one to a song in the current setlist. A new score fills in the key, pitches, tempo and ending chord; for a song you've already typed, you choose Overwrite or Cancel, and the values you typed win unless you tick them. Either way the song is changed in place: there is only ever one entry for it.
+3.  When a linked score changes on the server, a banner offers **Review**: the score's new values come ticked, so **Use the score's** takes them and **Keep mine** leaves the song as it is. Neither makes a copy.
+4.  **Send join link** sends your singers a link (by text or email) that connects their Setlist to the scores. Send them the [page for singers](JOIN.md) with it. A setlist link from you connects them too.
 
 <img src="setlist-edit.jpg" alt="Editing a setlist, connected as director, with Import from Scores, Send join link and the songs with score tags" width="360">
 
