@@ -1182,6 +1182,42 @@
     .lock-text { position: relative; pointer-events: none; }
     body.is-locked .lock-bar { display: block; }
     body.is-locked .lock-hide { display: none !important; }
+    /* v2.68: practice (one song from a #practice= link) */
+    body.is-practice .practice-hide { display: none !important; }
+    .practice-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 14px; background: #2e1065; border: 1px solid var(--purple); border-radius: 8px; color: #e9d5ff; }
+    .practice-bar[hidden] { display: none; }
+    /* v2.71: Listen (#practice=…&listen=): one song as a simple player, from a
+       link on the Indivisi site. Everything but the score's staff, the bar to
+       start at, the part chips, Play, Stop and the speed is out of the way. */
+    .listen-only { display: none !important; }
+    body.is-listen .listen-only { display: revert !important; }
+    body.is-listen .listen-hide { display: none !important; }
+    body.is-listen .rehearsal-section { display: block !important; }
+    body.is-listen .score-spot-head .staff-view-pick,
+    body.is-listen #pointWrap, body.is-listen .spot-beat-row, body.is-listen #myPartBtn,
+    body.is-listen .how-far, body.is-listen .passage-opts, body.is-listen #handSpot,
+    body.is-listen #rehearsalNote, body.is-listen #rehearsalGrid, body.is-listen #rehearsalPlayed,
+    body.is-listen #tunerBtn, body.is-listen #quietGroup, body.is-listen #tunerPanel { display: none !important; }
+    body.is-listen .practice-bar { border-color: #0ea5e9; background: #082f49; color: #e0f2fe; }
+    body.is-listen .practice-kicker { color: #7dd3fc; }
+    .listen-more { flex: none; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #0ea5e9; background: transparent; color: #e0f2fe; font-size: 0.95em; font-weight: 600; cursor: pointer; }
+    .listen-from { font-size: 0.95rem; font-weight: 600; color: var(--text-muted, #94a3b8); margin-right: 2px; }
+    body.is-listen .spot-fine { margin-top: 8px; }
+    body.is-listen #passagePlay { flex: 2; }
+    body.is-listen #spotPlay:disabled { opacity: 0.45; cursor: default; }
+    body.is-listen #spotLast { display: none !important; }
+    .listen-from { white-space: nowrap; }
+    @media (max-width: 520px) {
+      body.is-listen .practice-bar { flex-wrap: wrap; }
+      body.is-listen .practice-text { flex: 1 1 100%; }
+      body.is-listen .listen-more, body.is-listen .practice-done { flex: 1 1 0; }
+    }
+    .practice-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .practice-kicker { font-size: 0.8em; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #c4b5fd; }
+    .practice-title { font-size: 1.15em; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+    .practice-msg { font-size: 0.9em; color: #e9d5ff; }
+    .practice-msg.error { color: #fca5a5; }
+    .practice-done { flex: none; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--purple); background: transparent; color: #e9d5ff; font-size: 0.95em; font-weight: 600; cursor: pointer; }
     .btn-next-big {
       display: none; width: 100%; min-height: 72px; margin: 12px 0 0; padding: 10px 12px;
       flex-direction: column; align-items: center; justify-content: center; line-height: 1.25;
@@ -1196,7 +1232,7 @@
 <body>
 
 <div class="container">
-  <h2>Setlist Pitch Pipe<span class="version-tag">v2.67</span><span id="offlineTag" class="offline-tag" hidden title="Cached on this device; works with no connection">&#10003; offline ready</span><span id="awakeTag" class="awake-tag" hidden title="The screen won't dim or lock while Setlist is open">&#9728; awake</span><button type="button" id="updateLink" class="update-link" hidden title="A newer version is downloaded. Tap to switch to it.">update ready &#8635;</button></h2>
+  <h2>Setlist Pitch Pipe<span class="version-tag">v2.72</span><span id="offlineTag" class="offline-tag" hidden title="Cached on this device; works with no connection">&#10003; offline ready</span><span id="awakeTag" class="awake-tag" hidden title="The screen won't dim or lock while Setlist is open">&#9728; awake</span><button type="button" id="updateLink" class="update-link" hidden title="A newer version is downloaded. Tap to switch to it.">update ready &#8635;</button></h2>
 
 
   <div id="performView">
@@ -1217,25 +1253,31 @@
     <span id="scoreChangeText" class="score-change-text"></span>
     <button type="button" id="scoreChangeBtn" onclick="reviewScoreChange()">Review</button>
   </div>
-  <label for="setlistSelect" class="lock-hide">Setlist</label>
-  <div class="song-row lock-hide">
+  <!-- v2.68: practicing one song from a #practice= link (not in any setlist) -->
+  <div id="practiceBar" class="practice-bar lock-hide" hidden>
+    <div class="practice-text"><span id="practiceKicker" class="practice-kicker">&#9835; Practice</span><span id="practiceTitle" class="practice-title"></span><span id="practiceMsg" class="practice-msg" aria-live="polite"></span></div>
+    <button type="button" id="listenMoreBtn" class="listen-more listen-only" onclick="listenMore()" title="All of Rehearsal Mode for this song: points, starting chords, how far, loop">More controls</button>
+    <button type="button" id="practiceDoneBtn" class="practice-done" onclick="exitPractice()" title="Leave practice and go back to your setlists">My setlists</button>
+  </div>
+  <label for="setlistSelect" class="lock-hide practice-hide">Setlist</label>
+  <div class="song-row lock-hide practice-hide">
     <select id="setlistSelect" class="setlist-select" onchange="switchSetlist(this.value)"></select>
     <button type="button" id="editSetlistBtn" class="btn-nav btn-edit-inline" onclick="showEditView()" aria-label="Edit setlists">&#9998; Edit</button>
     <button type="button" id="lockBtn" class="btn-nav btn-edit-inline btn-lock" onclick="setConcertLock(true)" aria-label="Concert lock" title="Concert lock: hide everything a stray tap could change">&#128274; Lock</button>
   </div>
 
-  <label for="songSelect">Select Song</label>
-  <div class="song-row">
+  <label for="songSelect" class="practice-hide">Select Song</label>
+  <div class="song-row practice-hide">
     <button type="button" class="btn-nav" id="prevSongBtn" onclick="changeSong(-1)" aria-label="Previous song">&#8592;</button>
     <select id="songSelect" onchange="loadSong()"></select>
     <button type="button" class="btn-nav" id="nextSongBtn" onclick="changeSong(1)" aria-label="Next song">&#8594;</button>
   </div>
   <div id="songNote" class="song-note" hidden></div>
 
-  <label>Individual Pitches</label>
-  <div id="pitchButtons" class="pitch-buttons"></div>
+  <label class="listen-hide">Individual Pitches</label>
+  <div id="pitchButtons" class="pitch-buttons listen-hide"></div>
   
-  <div class="play-row">
+  <div class="play-row listen-hide">
     <button type="button" class="btn-main btn-play btn-play-chord" data-sound onclick="rollChord()"><span class="btn-label">&#9654; Play Chord</span><span class="btn-sub">rolled, in order</span></button>
     <button type="button" id="endBtn" class="btn-end btn-play" data-sound onclick="playEndChord()" hidden><span class="btn-label">&#9654; End</span><span class="btn-sub">final chord</span></button>
     <button type="button" class="btn-stop btn-play" onclick="stopEverything()">&#9632; Stop</button>
@@ -1261,10 +1303,10 @@
     <div id="tunerMsg" class="tuner-msg"></div>
   </div>
 
-  <hr class="lock-hide" style="border-color: #334155; margin: 20px 0;">
+  <hr class="lock-hide listen-hide" style="border-color: #334155; margin: 20px 0;">
 
   <!-- v2.20: Note Duration and Roll Speed share one row -->
-  <div class="pair-row lock-hide">
+  <div class="pair-row lock-hide listen-hide">
     <div class="pair-cell">
       <label class="pair-label">Note Duration</label>
       <div class="stepper-row stepper-compact">
@@ -1285,7 +1327,7 @@
   <input type="hidden" id="durationSlider" value="3.0">
   <input type="hidden" id="rollSpeedSlider" value="0.45">  <!-- v2.66: DFF's default 0.45 -->
 
-  <div id="metronomeSection" class="metronome-section" style="display:none;">
+  <div id="metronomeSection" class="metronome-section listen-hide" style="display:none;">
     <hr style="border-color: #334155; margin: 20px 0;">
     <div class="setting-group">
       <label style="margin: 0;">Metronome</label>
@@ -1303,9 +1345,9 @@
     <button type="button" id="metronomeToggleBtn" class="metronome-flash" data-sound onclick="toggleMetronomeRun()">&#9654; Start metronome</button>
   </div>
 
-  <hr class="lock-hide" style="border-color: #334155; margin: 20px 0;">
+  <hr class="lock-hide listen-hide" style="border-color: #334155; margin: 20px 0;">
 
-  <div class="setting-group lock-hide">
+  <div class="setting-group lock-hide listen-hide">
     <div class="rehearsal-head">
       <label for="rehearsalToggle" style="margin: 0;">Rehearsal Mode</label>
       <span id="rehearsalKey" class="rehearsal-key" hidden></span>
@@ -1316,9 +1358,9 @@
     </label>
   </div>
   <!-- v2.38: the song's title, so a rehearsal page doesn't run into the next song -->
-  <div id="rehearsalTitle" class="rehearsal-title lock-hide" hidden></div>
+  <div id="rehearsalTitle" class="rehearsal-title lock-hide listen-hide" hidden></div>
   <!-- v2.36: Rehearsal Mode is off and this song has a score -->
-  <button type="button" id="scoreHintBtn" class="score-hint lock-hide" onclick="showScoreFromHint()" hidden>&#9835; This song has a score<span class="score-hint-go">Show it</span></button>
+  <button type="button" id="scoreHintBtn" class="score-hint lock-hide listen-hide" onclick="showScoreFromHint()" hidden>&#9835; This song has a score<span class="score-hint-go">Show it</span></button>
   <div id="rehearsalSection" class="rehearsal-section lock-hide" style="display:none;">
     <!-- v2.18: pitches at any measure, from the song's score -->
     <div id="scoreSpot" class="score-spot" hidden>
@@ -1358,6 +1400,7 @@
         <!-- v2.37: measure and beat, small: for fine tuning (a tap on the bar does it too) -->
         <div class="spot-fine">
           <div class="spot-row">
+            <span class="listen-from listen-only">Start at</span>
             <button type="button" class="btn-stepper btn-jump" id="spotFirst" onclick="spotJump('first')" aria-label="Start of the song" title="Start of the song">&#9198;</button>
             <button type="button" class="btn-stepper" id="spotPrev" onclick="spotGo(-1)" aria-label="Previous measure">&minus;</button>
             <label class="spot-m" for="spotMeasure">m.</label>
@@ -1709,16 +1752,31 @@
   // The_Lovers_Ghost_RVW_SATB_v1.mxl (2.57 linked a renamed copy that
   // never went to the server). One scores folder now: private-data/MXL.
   const UPCOMING_ID = 'upcoming-2026';
+  // v2.70 (DFF, Dec 2): "change the Setlist name from Upcoming to "2027
+  // Songs", and make that be the default when the app opens." The id stays
+  // (devices know the list by it).
+  const SONGS_2027_NAME = '2027 Songs';
   const UPCOMING_MOVES = {
     'October': 'October (MAC)',
     'The Day Slipped By': 'The Day Slipped By (MAC)'
   };
   const LOVERS_GHOST_SCORE = 'The_Lovers_Ghost_RVW_SATB_v1.mxl';   // v2.58
+  // v2.69 (DFF, Dec 1): Crossing the Bar, DFF's file name (Rani Arbo, arr.
+  // Stefan James, Joe Rosenthal's SATBarB edit, "v 2"). The baritone opens
+  // alone on A3; quarter = 90 as printed (the file also carries a hidden
+  // tempo of 80 at m. 1, which the reader picks up); 2/4 with one 3/8 bar
+  // (m. 90), half-speed ending (50, m. 131); ends F2 A2 F3 C4 (tenors on the
+  // A2, sopranos and altos on C4).
+  // v2.70 (DFF, Dec 2): Joe's CTB-v3.mxl replaces CTB-v2.mxl (inner-voice
+  // notes in S, A, T and B, mm. 46–119; title, start, tempos and End the same).
+  const CROSSING_BAR_SCORE = 'CTB-v3.mxl';
+  const CROSSING_BAR_SCORE_V2 = 'CTB-v2.mxl';   // v2.69, for the relink fix
   const UPCOMING_SCORE_LINKS = {
     "The Coolin'": 'Barber-The-Coolin-v4.mxl',
     'Winter Solstice': 'Winter-Solstice.mxl',
     'Dashing Away': 'Dashing-Away.mxl',   // v2.56
-    "The Lover's Ghost": LOVERS_GHOST_SCORE   // v2.57; v2.58: DFF's file name
+    "The Lover's Ghost": LOVERS_GHOST_SCORE,   // v2.57; v2.58: DFF's file name
+    'Crossing the Bar': CROSSING_BAR_SCORE   // v2.69
   };
   // v2.56: the line added to Upcoming on devices that already have it, and
   // the two songs taken out of it.
@@ -1726,6 +1784,8 @@
   const UPCOMING_DROPS = ['October (MAC)', 'The Day Slipped By (MAC)'];
   // v2.57: the line added to Upcoming on devices that already have it.
   const UPCOMING_LOVERS_GHOST = "The Lover's Ghost | C#m | C#3, E3, C#4, G#4 | 54/2 | C#4, F4, G#4, C#5";
+  // v2.69: the line added to Upcoming on devices that already have it.
+  const UPCOMING_CROSSING_BAR = 'Crossing the Bar | F | A3 | 90/4 | F2, A2, F3, C4';
 
   // The single built-in list from v2.1 and earlier ("Earlier setlist", a
   // built-in from 2.2 to 2.52; DFF deleted it in 2.53). Kept only so the 2.1
@@ -1748,7 +1808,7 @@
     {
       id: 'grotto-2026-11-28',
       name: 'The Grotto 11/28/26',
-      isDefault: true,
+      // v2.70: no longer the default; 2027 Songs is (DFF).
       lines: [
         // v2.11: DFF's new table (29 Oct), with End chords for every song and
         // BPMs for some. v2.15: DFF's BPMs for the six songs that had none.
@@ -1785,13 +1845,15 @@
       // v2.53 (DFF): placed right after the Grotto on a device that has it
       // (either id: 2.44 kept the "(updated)" copy on some devices).
       id: UPCOMING_ID,
-      name: 'Upcoming',
+      name: SONGS_2027_NAME,   // v2.70 (DFF): was 'Upcoming'
       after: ['grotto-2026-11-28', 'grotto-2026-11-28-updated'],
+      isDefault: true,   // v2.70 (DFF): the setlist a fresh device opens on
       lines: [
         "The Coolin' | F | A3, C4, E4, A4 | 40/4. | F2, C4, F4, A4",
         "Winter Solstice | D | B3, D4, F#4, D5 | 70/4 | D3, A3, F#4, A4",
         UPCOMING_DASHING_AWAY,   // v2.56; October (MAC) and The Day Slipped By (MAC) removed (DFF)
-        UPCOMING_LOVERS_GHOST    // v2.57 (DFF)
+        UPCOMING_LOVERS_GHOST,   // v2.57 (DFF)
+        UPCOMING_CROSSING_BAR    // v2.69 (DFF)
       ],
       scores: UPCOMING_SCORE_LINKS
     }
@@ -1960,6 +2022,22 @@
     // still reads the old name changes. Runs once.
     { id: 'upcoming-lovers-ghost-relink-2026-11-19', lists: [UPCOMING_ID],
       relinks: { "The Lover's Ghost": ['The-Lovers-Ghost.mxl', LOVERS_GHOST_SCORE] } },
+    // v2.69 (DFF, Dec 1): Crossing the Bar added after The Lover's Ghost (else
+    // at the end) and linked to CTB-v2.mxl. Each runs once.
+    { id: 'upcoming-crossing-bar-2026-12-01', lists: [UPCOMING_ID],
+      adds: [{ after: "The Lover's Ghost", line: UPCOMING_CROSSING_BAR }] },
+    { id: 'upcoming-crossing-bar-link-2026-12-01', lists: [UPCOMING_ID],
+      links: { 'Crossing the Bar': CROSSING_BAR_SCORE } },
+    // v2.70 (DFF, Dec 2): Crossing the Bar → CTB-v3.mxl wherever a list still
+    // links CTB-v2.mxl (a device that ran 2.69's link fix). Runs once.
+    { id: 'all-crossing-bar-v3-2026-12-02', lists: '*',
+      relinks: { 'Crossing the Bar': [CROSSING_BAR_SCORE_V2, CROSSING_BAR_SCORE] } },
+    // v2.70 (DFF): Upcoming becomes "2027 Songs" (only if it still has the
+    // built-in name; a list renamed by hand keeps its name) and is the
+    // current setlist once. After that the device remembers the setlist last
+    // used, as always. Runs once; Upcoming deleted on a device → nothing.
+    { id: 'upcoming-2027-songs-2026-12-02',
+      renameList: { id: UPCOMING_ID, from: 'Upcoming', to: SONGS_2027_NAME }, makeCurrent: true },
     // v2.59 (DFF, Nov 20): "I want one version -- just edit the existing
     // Patapan so that its 86 bpm instead of 60 ... And then delete Patapan
     // (2)." A "Patapan (2)" made by Import's New version goes (with its score
@@ -2063,6 +2141,7 @@
       if (f.merges) { mergeBuiltinCopies(lib, f); return; }     // v2.59
       if (f.bpmSet) { setBuiltinBpms(lib, f); return; }         // v2.60
       if (f.oneEach) { oneEntryEach(lib, f); return; }          // v2.65
+      if (f.renameList) { renameBuiltinList(lib, f); return; }  // v2.70
       const list = lib.lists.find(l => l.id === f.list);
       if (!list || !list.csv) return;
       if (f.replace) { replaceBuiltinList(lib, list, f); return; }
@@ -2142,6 +2221,18 @@
         console.log('*** builtin fix ' + f.id + ': ' + t + ' → ' + to + ' in ' + list.name);
       });
     });
+  }
+
+  // v2.70: rename a built-in list that still has its old name, and (with
+  // makeCurrent) make it the current setlist. Nothing if the device has no
+  // such list.
+  function renameBuiltinList(lib, f) {
+    const r = f.renameList;
+    const list = lib.lists.find(l => l.id === r.id);
+    if (!list) return;
+    if (list.name === r.from) list.name = r.to;
+    if (f.makeCurrent) lib.currentId = list.id;
+    console.log('*** builtin fix ' + f.id + ': ' + list.name + (f.makeCurrent ? ' (current)' : ''));
   }
 
   // v2.44: drop an old list when its newer copy is on the device; the copy
@@ -2472,15 +2563,20 @@
     'F#':6, 'Gb':6, 'G':7, 'G#':8, 'Ab':8, 'A':9, 'A#':10, 'Bb':10, 'B':11
   };
 
+  // v2.72: letter + accidental, so E#, B#, Cb and Fb (as the score spells
+  // them: White Christmas E#4, Dashing Away Cb4) find a piano sample too. The
+  // octave stays the written one: B#3 is the C4 key, Cb4 the B3 key. Before,
+  // they had no mapping and Play / Listen sounded them as sine tones.
+  const LETTER_SEMITONES = { 'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11 };
+
   function noteNameToAbsoluteSemitone(noteName) {
     const m = noteName.trim().match(/^([A-Ga-g])(#|b)?(-?\d+)$/);
     if (!m) return null;
     const letter = m[1].toUpperCase();
     const accidental = m[2] || '';
     const octave = parseInt(m[3], 10);
-    const pc = PITCH_CLASS_SEMITONES[letter + accidental];
-    if (pc === undefined) return null;
-    return octave * 12 + pc;
+    const shift = accidental === '#' ? 1 : accidental === 'b' ? -1 : 0;
+    return octave * 12 + LETTER_SEMITONES[letter] + shift;
   }
 
   // Precompute each embedded root's absolute semitone value once.
@@ -2578,8 +2674,8 @@
   // is a note of that key under another name — Gb4 in B minor shows as F#4,
   // Db4 in A major as C#4. This also fixes lists saved by 2.2 and earlier,
   // which stored every sharp as a flat. Notes outside the key, songs with no
-  // key, and spellings the player can't look up (E#, B#, Cb, Fb) are left as
-  // they are.
+  // key are left as they are. (v2.72: E#, B#, Cb, Fb now sound on the piano;
+  // a key whose scale has one, such as F# major's E#, still leaves it alone.)
   function spellForKey(noteName, keyStr) {
     if (!keyStr) return noteName;
     const abs = noteNameToAbsoluteSemitone(noteName);
@@ -2961,6 +3057,7 @@
   }
 
   function currentSetlist() {
+    if (practice) return practice.list;   // v2.68: one song, never saved
     return library.lists.find(l => l.id === library.currentId) || library.lists[0];
   }
 
@@ -2992,6 +3089,7 @@
 
   // Perform view picker.
   function switchSetlist(id) {
+    if (practice) exitPractice(true);   // v2.68
     stopAudio();
     stopMetronome();
     useSetlist(id);
@@ -3123,11 +3221,13 @@
     // v2.10: opened from a shared link? Offer to add it once the page is up.
     if (location.hash.indexOf('#add=') === 0) setTimeout(importFromHash, 50);
     if (location.hash.indexOf('#join=') === 0) setTimeout(importJoinFromHash, 50);   // v2.17
+    if (location.hash.indexOf('#practice=') === 0) setTimeout(practiceFromHash, 50);   // v2.68
     updateJoinPasteBox();   // v2.39
     // ...or a link opened while the app is already showing.
     window.addEventListener('hashchange', () => {
       if (location.hash.indexOf('#add=') === 0) importFromHash();
       if (location.hash.indexOf('#join=') === 0) importJoinFromHash();
+      if (location.hash.indexOf('#practice=') === 0) practiceFromHash();   // v2.68
     });
   }
 
@@ -3985,6 +4085,7 @@
 
   function showEditView() {
     if (concertLocked()) return;   // v2.27
+    if (practice) exitPractice(true);   // v2.68: the editor works on real setlists
     stopMetronome();
     closeTuner();
     document.getElementById('performView').style.display = 'none';
@@ -5879,6 +5980,226 @@
     else alert('This join link looks cut off or damaged. Ask for it to be sent again.');
   }
 
+  // ---- v2.68: practice one song from a link ----
+  // DFF: open a song straight into Rehearsal Mode from elsewhere (the
+  // Indivisi site's repertoire), independent of any setlist. Setlist knows
+  // nothing about where the link came from; the link is the whole contract:
+  //   setlist.html#practice=<score file>[&t=<member token>][&title=…][&bpm=86/2]
+  // practice= names a file on the scores server (required). t joins this
+  // device as a member, as a #join= link does (never over a director).
+  // title and bpm are hints. The song's values come from, in order: the
+  // hints, a song on this device already linked to that file (so DFF's own
+  // pitches, tempo and End carry over, and the director's points match by
+  // title), then the score itself. The practice list lives in memory only:
+  // currentSetlist() returns it while practicing, and saveLibrary never sees
+  // it, so no setlist changes and nothing turns into "(2)".
+  let practice = null;   // { file, list: { id, name, csv, scores }, back: { idx } }
+  const PRACTICE_FILE_RE = /^[^\/\\]+\.(mxl|mxml|musicxml|xml)$/i;
+
+  function parsePracticeHash(hash) {
+    const q = new URLSearchParams((hash || '').replace(/^#/, ''));
+    const file = (q.get('practice') || '').trim();
+    if (!PRACTICE_FILE_RE.test(file)) return null;
+    // v2.71: listen (any value; a part's short name such as A or Bar brings that part out)
+    const listen = q.has('listen') ? ((q.get('listen') || '').trim() || '1') : '';
+    return { file, token: q.get('t') || '', title: (q.get('title') || '').trim(), bpm: (q.get('bpm') || '').trim(), listen };
+  }
+
+  // The link without its token, so a reload stays in practice and the
+  // token isn't left in the address bar or the history.
+  function practiceHashFor(p) {
+    const q = new URLSearchParams();
+    q.set('practice', p.file);
+    if (p.title) q.set('title', p.title);
+    if (p.bpm) q.set('bpm', p.bpm);
+    if (p.listen) q.set('listen', p.listen);   // v2.71: a reload stays in Listen
+    return '#' + q.toString().replace(/\+/g, '%20');
+  }
+
+  function practiceFromHash() {
+    const p = parsePracticeHash(location.hash);
+    if (!p) {
+      console.log('*** practice: not a score file in the link');
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* ignore */ }
+      alert('This practice link doesn\'t name a score. Ask for it to be sent again.');
+      return;
+    }
+    try { history.replaceState(null, '', location.pathname + location.search + practiceHashFor(p)); } catch (err) { /* ignore */ }
+    if (p.token) adoptMemberToken(p.token);   // silent; a director stays a director
+    enterPractice(p);
+  }
+
+  // A song on this device already linked to the file: the current setlist
+  // first, then the rest. Null when none.
+  function deviceSongForScore(file) {
+    const lists = [library.lists.find(l => l.id === library.currentId)].concat(library.lists).filter(Boolean);
+    for (const l of lists) {
+      const title = Object.keys(l.scores || {}).find(t => l.scores[t] === file);
+      if (!title) continue;
+      const song = parseSongsFromLines((l.csv || '').split('\n')).find(s => s.title === title);
+      if (song) return song;
+    }
+    return null;
+  }
+
+  function setPracticeMsg(text, kind) {
+    const el = document.getElementById('practiceMsg');
+    el.textContent = text || '';
+    el.className = 'practice-msg' + (kind ? ' ' + kind : '');
+  }
+
+  async function enterPractice(p) {
+    stopAudio();
+    stopMetronome();
+    closeTuner();
+    if (concertLocked()) setConcertLock(false);   // the link was opened on purpose
+    if (document.getElementById('editView').style.display !== 'none') {
+      hideEditView();
+      if (document.getElementById('editView').style.display !== 'none') return;   // kept unsaved edits
+    }
+    const select = document.getElementById('songSelect');
+    const back = practice ? practice.back : { idx: select ? select.selectedIndex : 0 };
+    practice = { file: p.file, list: { id: '__practice', name: 'Practice', csv: '', scores: {} }, back, hint: p, listen: p.listen ? { part: p.listen } : null };
+    const seq = practice.seq = (enterPractice.seq = (enterPractice.seq || 0) + 1);
+    document.body.classList.add('is-practice');
+    setListenLook();   // v2.71
+    document.getElementById('practiceBar').hidden = false;
+    document.getElementById('practiceTitle').textContent = p.title || p.file.replace(/\.(mxl|mxml|musicxml|xml)$/i, '').replace(/[_-]+/g, ' ');
+    setPracticeMsg('Opening the score…', '');
+    songs = [];
+    refreshSongSelect();
+    const note = document.getElementById('rehearsalNote');
+    if (note) note.textContent = '';
+    updateScoreSpot();   // no song yet: hides the last song's score while this one loads
+    console.log('*** practice: ' + p.file);
+
+    let read, rec;
+    try {
+      rec = await scoreRecord(p.file);
+      read = rec.read || await ScoreReader.read(rec.bytes);
+    } catch (err) {
+      if (!practice || practice.seq !== seq) return;
+      let msg = spotErrorText(err);
+      if (err.code === 'noconn') msg = 'This device isn\'t connected to the scores server. Open the practice link again from where you found it, or use a join link first.';
+      else if (/no such score/i.test(err.message)) msg = 'There\'s no score called “' + p.file + '” on the scores server.';
+      setPracticeMsg(msg, 'error');
+      console.log('*** practice: ' + err.message);
+      return;
+    }
+    if (!practice || practice.seq !== seq) return;
+    if (practice.listen) startListen(p.file, rec && rec.map);   // v2.71
+
+    const fromScore = songFromScore(read);
+    const mine = deviceSongForScore(p.file);
+    const song = mine ? Object.assign({}, mine) : Object.assign({ beat: null, notes: '' }, fromScore);
+    if (p.title) song.title = mine ? mine.title : p.title;   // a device song keeps its title: the points are filed under it
+    const hint = parseTempo(p.bpm, true);
+    if (hint) { song.bpm = hint.bpm; song.beat = hint.beat; }
+    song.notes = '';   // a setlist's note is about that concert, not the song
+    practice.list.csv = songsToCsvLines([song]);
+    practice.list.scores = { [song.title]: p.file };
+    document.getElementById('practiceTitle').textContent = song.title;
+    setPracticeMsg(practice.listen ? LISTEN_MSG : 'Not part of any setlist.', '');   // v2.71
+    try { document.title = song.title + (practice.listen ? ' · Listen' : ' · Practice') + ' · Setlist'; } catch (err) { /* ignore */ }
+    songs = parseSongsFromLines(practice.list.csv.split('\n'));
+    refreshSongSelect();
+    setRehearsalOn();
+    updateScoreSpot();
+    console.log('*** practice: ready, ' + song.title + (mine ? ' (this device\'s values)' : ' (the score\'s values)'));
+  }
+
+  // Back to the setlists, where the device was. quiet: leaving because the
+  // editor or another setlist was chosen.
+  function exitPractice(quiet) {
+    if (!practice) return;
+    const back = practice.back;
+    practice = null;
+    stopAudio();
+    stopMetronome();
+    document.body.classList.remove('is-practice');
+    setListenLook();   // v2.71
+    document.getElementById('practiceBar').hidden = true;
+    setPracticeMsg('', '');
+    try { document.title = PRACTICE_PLAIN_TITLE; } catch (err) { /* ignore */ }
+    if (location.hash.indexOf('#practice=') === 0) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* ignore */ }
+    }
+    songs = parseSongsFromLines((currentSetlist().csv || '').split('\n'));
+    refreshSetlistSelects();
+    const select = document.getElementById('songSelect');
+    refreshSongSelect();
+    if (!quiet && select && back && back.idx >= 0 && back.idx < songs.length && select.selectedIndex !== back.idx) {
+      select.selectedIndex = back.idx;
+      loadSong();
+    }
+    console.log('*** practice: done');
+  }
+  const PRACTICE_PLAIN_TITLE = document.title;
+
+  // ---- v2.71: Listen ----
+  // DFF: play a song from the Indivisi site's Repertoire, balanced or with a
+  // part brought out, without making MP3s: "a non-UI flag to just show a
+  // modal player that plays it and then stops". It is the practice link plus
+  // &listen=: the same song, Rehearsal Mode's own player, with the rest
+  // hidden (body.is-listen). His choices: start on All (whatever My part
+  // says); a part brought out plays loud (not alone); a bar to start at.
+  // Plays from that bar to the end and stops; no count-in, no loop.
+  // &listen=A (a part's short name) starts with that part brought out.
+  // More controls leaves Listen for the full Rehearsal Mode, still practicing.
+  function listening() { return !!(practice && practice.listen); }
+  const LISTEN_MSG = 'Tap a part to hear it brought out, then \u25B6 Play.';
+
+  function setListenLook() {
+    const on = listening();
+    document.body.classList.toggle('is-listen', on);
+    const k = document.getElementById('practiceKicker');
+    if (k) k.innerHTML = on ? '&#9654; Listen' : '&#9835; Practice';
+  }
+
+  // The part a listen= value names: -1 (All) for 1 / all / yes / a part this
+  // score doesn't have; else the part whose short name (or name) it is.
+  function listenPartIndex(parts, v) {
+    const want = String(v || '').trim().toLowerCase();
+    if (!parts || !want || /^(1|all|yes|true)$/.test(want)) return -1;
+    const shorts = partShorts(parts);
+    let i = shorts.findIndex(x => x.toLowerCase() === want);
+    if (i < 0) i = parts.findIndex(x => String(x).toLowerCase() === want);
+    if (i < 0) i = parts.findIndex(x => partBase(x).toLowerCase() === want);
+    return i;
+  }
+
+  // The song's start, the part asked for, loud, to the end. spot.file is
+  // cleared so updateScoreSpot reads the score again and takes these.
+  function startListen(file, map) {
+    stopEverything();
+    passage.mode = 'end';
+    passage.follow = false;
+    passage.mix = 'loud';
+    passage.loop = false;
+    passage.paused = null;
+    spot.byFile[file] = 0;
+    spot.emphByFile[file] = listenPartIndex(map && map.parts, practice.listen.part);
+    spot.file = '';
+    renderPractice();
+    console.log('*** listen: ' + file + ', part ' + spot.emphByFile[file]);
+  }
+
+  // More controls: the whole of Rehearsal Mode for this song (still practicing).
+  function listenMore() {
+    if (!practice || !practice.listen) return;
+    practice.listen = null;
+    if (practice.hint) {
+      practice.hint = Object.assign({}, practice.hint, { listen: '' });
+      try { history.replaceState(null, '', location.pathname + location.search + practiceHashFor(practice.hint)); } catch (err) { /* ignore */ }
+    }
+    setListenLook();
+    if (!document.getElementById('practiceMsg').classList.contains('error')) setPracticeMsg('Not part of any setlist.', '');
+    try { document.title = document.title.replace(' · Listen ·', ' · Practice ·'); } catch (err) { /* ignore */ }
+    setPassageButtons();
+    renderPassageInfo();
+    console.log('*** listen: more controls');
+  }
+
   // ---- v2.18: scores kept on this device (IndexedDB) ----
   // One record per score file: { file, modified (the server's date), pv
   // (ScoreReader.PARSER_VERSION), bytes (the .mxl, so a newer reader can
@@ -7505,6 +7826,7 @@
 
   // v2.37: ▶ Starting notes; while a passage plays, this button is its ■ Stop.
   function startingNotesTap() {
+    if (listening()) { stopListen(); return; }   // v2.71: it's ■ Stop there
     if (passage.running) { stopEverything(); return; }
     playSpot();
   }
@@ -8033,7 +8355,7 @@
   function practiceText() {
     let t = '';
     if (spot.map && spot.emph >= 0 && passage.mix !== 'loud') t += ' · ' + spot.map.parts[spot.emph] + (passage.mix === 'only' ? ' only' : ' off');
-    if (passage.countIn) t += ' · count-in';
+    if (passage.countIn && !listening()) t += ' · count-in';   // v2.71: Listen has none
     if (passage.loop) t += ' · loop';
     return t;
   }
@@ -8128,10 +8450,19 @@
     b.innerHTML = run ? '&#10074;&#10074; Pause'
       : pz ? '&#9654; Resume<span class="bl-sub">' + (passage.paused.toEnd ? 'to the end' : 'where it was going') + '</span>'
       : '&#9654; Play from here<span class="bl-sub">' + (where ? where + ' · ' : '') + far + (passage.loop ? ' · loop' : '') + '</span>';
+    if (listening()) {   // v2.71: ▶ Play (to the end) and ■ Stop
+      const from = where ? 'from ' + where + (tt ? ' · ' + tt : '') : '';
+      if (!run && !pz) b.innerHTML = '&#9654; Play<span class="bl-sub">' + from + ' to the end</span>';
+      st.classList.toggle('is-running', run || pz);
+      st.disabled = !(run || pz);
+      st.innerHTML = '&#9632; Stop';
+    } else {
+    st.disabled = false;
     st.classList.toggle('is-running', run);
     st.innerHTML = run ? '&#9632; Stop'
       : '&#9654; Starting chord<span class="bl-sub">' + where + (tt ? ' · <span class="spot-play-time">' + tt + '</span>' : '') +
         (spot.map && emphMidis() ? ' · then ' + esc(partShorts(spot.map.parts)[spot.emph]) : '') + '</span>';   // v2.49
+    }
     // How far
     const mode = passage.mode;
     document.getElementById('howPhrase').classList.toggle('is-on', mode === 'phrase');
@@ -8180,6 +8511,17 @@
     renderSpot();
   }
 
+  // v2.71: Listen's ■ Stop: forget the pause and go back to the bar it started from.
+  function stopListen() {
+    const lf = passage.loopFrom || (passage.paused && passage.paused.loopFrom);
+    stopEverything();
+    if (lf && spot.map && (spot.pos !== lf.pos || spot.beat !== lf.beat)) {
+      setSpotPos(lf.pos);
+      spot.beat = lf.beat;
+      renderSpot();
+    }
+  }
+
   // The main ■ Stop and the passage's Stop: also forget a paused place.
   function stopEverything() {
     passage.paused = null;
@@ -8218,7 +8560,7 @@
     passage.loopFrom = resume ? (resume.loopFrom || null) : { pos: spot.pos, beat: spot.beat, toEnd };
     passage.loopN = 0;
     const seg = resume ? null : passageSegments();
-    const pre = seg && passage.countIn ? countInPlan(seg.first, seg.firstOff) : null;   // no count-in on a Resume
+    const pre = seg && passage.countIn && !listening() ? countInPlan(seg.first, seg.firstOff) : null;   // no count-in on a Resume; v2.71: nor in Listen
     runPassage(plan, seq, toEnd, pre);
   }
 

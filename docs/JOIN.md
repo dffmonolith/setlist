@@ -53,6 +53,8 @@ A good way to learn a hard spot: **only** with Loop at a slow **Playback speed**
 - **How far** sets how much Play from here plays: to the end of the phrase, a number of bars, or to the end of the song. **Playback speed** slows it down for learning.
 - **Just for Me** plays everything much quieter, so you can check a pitch with the phone at your ear during a rehearsal.
 - **A song with no score** can still have points, if your director has made some: a **♫ Points** box with a card for each place. Tap a card, then **Starting chord**, to hear its pitches.
+- **A practice link** (from the choir's web site, say) opens one song straight into Rehearsal Mode with its score, ready to practise. It isn't added to any setlist; **My setlists** takes you back to yours.
+- **A listen link** (▶ Listen on the choir's web site) plays the song from the score: tap **▶ Play** for all the parts, or tap your part first to hear it loud over the others. **Start at** picks the bar; **■ Stop** goes back there. Keep the screen on: the sound stops if you lock it or switch apps. **More controls** opens the full Rehearsal Mode.
 - **Point kinds** lets you choose which kinds of places get a card on your own device. Your director's choice is the starting point; **Use the director's** goes back to it.
 - If the **Sound** button turns red (“Fix sound”), tap it once. On an iPhone, the pitches play even with the Silent switch on.
 - When a new version is ready, an **update ready** button appears. Tap it when it's convenient, not in the middle of a song.

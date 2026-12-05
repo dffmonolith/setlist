@@ -43,6 +43,10 @@ Single self-contained HTML file in vanilla JS and the Web Audio API, with no bui
 
 From the score, point syncing and join links talk to a small PHP endpoint on the choir's own web host, which serves the MusicXML files (.mxl, .mxml, .musicxml) behind two tokens: one for the director, one for singers. That endpoint isn't in this repository yet; everything else in the app works without it.
 
+**Practice links** open one song straight into Rehearsal Mode, outside every setlist (nothing is saved to a setlist): `setlist.html#practice=<score file>`, optionally with `&t=<singers' token>` (connects the device, never over a director), `&title=` and `&bpm=` (e.g. `86/2`). The song's values come from those hints, then a song on the device already linked to that score, then the score itself. Another site (a choir's repertoire page, say) can link to Setlist this way without Setlist knowing anything about it.
+
+**Listen links** (2.71) add `&listen=1` to a practice link: Setlist opens as a simple player (the staff, Start at a bar, the part chips starting on All with a chosen part loud, ▶ Play to the end / Pause / ■ Stop, Playback speed). `&listen=<part>` (S, A, T, B, Bar…) starts with that part brought out. More controls switches to the full Rehearsal Mode. It plays live from the score, so there are no audio files to make or keep up to date.
+
 ## Install on iPhone / iPad (works offline)
 
 1. Open the live app in Safari while online.
